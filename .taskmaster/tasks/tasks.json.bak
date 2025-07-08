@@ -1,0 +1,677 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Setup Project Repository",
+      "description": "Initialize the project repository using the Mantine Next.js template and configure TypeScript.",
+      "details": "1. Clone the Mantine Next.js template from the provided GitHub repository.\n2. Initialize a new Git repository.\n3. Set up TypeScript with strict mode enabled in tsconfig.json.\n4. Install necessary dependencies: @gitbeaker/node, @langchain/ollama, lodash, fs-extra, Next.js, React, Jest, Playwright, ESLint, and Prettier.\n5. Configure ESLint and Prettier with recommended rules for TypeScript.",
+      "testStrategy": "Verify that the project builds successfully and that ESLint and Prettier run without errors.",
+      "priority": "medium",
+      "dependencies": [],
+      "status": "pending",
+      "subtasks": [
+        {
+          "id": 1,
+          "title": "Clone the Mantine Next.js Template",
+          "description": "Create a new project repository by cloning the Mantine Next.js template.",
+          "dependencies": [],
+          "details": "Use the 'Use this template' feature on GitHub to create a new repository based on the Mantine Next.js template. This template includes essential configurations such as PostCSS setup, ColorSchemeScript, and other features.",
+          "status": "pending"
+        },
+        {
+          "id": 2,
+          "title": "Initialize a Git Repository",
+          "description": "Set up version control by initializing a Git repository in the project directory.",
+          "dependencies": [
+            1
+          ],
+          "details": "Navigate to the project directory and run 'git init' to initialize a new Git repository. This will allow you to track changes and collaborate with others.",
+          "status": "pending"
+        },
+        {
+          "id": 3,
+          "title": "Configure TypeScript",
+          "description": "Ensure TypeScript is properly configured in the project.",
+          "dependencies": [
+            1
+          ],
+          "details": "The Mantine Next.js template comes with TypeScript pre-configured. Verify the presence of 'tsconfig.json' in the project root to confirm TypeScript setup.",
+          "status": "pending"
+        },
+        {
+          "id": 4,
+          "title": "Install Project Dependencies",
+          "description": "Install all necessary dependencies for the project.",
+          "dependencies": [
+            1
+          ],
+          "details": "Run 'npm install' or 'yarn install' in the project directory to install all required packages as specified in 'package.json'.",
+          "status": "pending"
+        },
+        {
+          "id": 5,
+          "title": "Set Up ESLint and Prettier",
+          "description": "Configure ESLint and Prettier for code linting and formatting.",
+          "dependencies": [
+            5
+          ],
+          "details": "The Mantine Next.js template includes ESLint setup with 'eslint-config-mantine'. To integrate Prettier, install 'prettier' and 'eslint-config-prettier' as dev dependencies. Then, extend your ESLint configuration by adding 'prettier' to the 'extends' array to disable conflicting ESLint rules. Create a '.prettierrc.json' file in the project root with your preferred Prettier settings.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Инициализация и настройка тестирования: unit, integration, e2e согласно PRD.txt",
+      "description": "Настроить и сконфигурировать unit, integration и e2e тестирование в соответствии с PRD.",
+      "details": "- Установить и настроить Jest для unit-тестов\n- Настроить тестовую базу данных и окружение для интеграционных тестов\n- Настроить Playwright для e2e тестирования\n- Добавить скрипты запуска тестов в package.json\n- Интегрировать запуск всех видов тестов в CI/CD пайплайн",
+      "testStrategy": "Проверить, что все виды тестов (unit, integration, e2e) успешно запускаются локально и в CI; обеспечить покрытие unit-тестами не менее 70%",
+      "status": "pending",
+      "dependencies": [],
+      "priority": "high",
+      "subtasks": []
+    },
+    {
+      "id": 3,
+      "title": "Implement Initial Setup Page",
+      "description": "Create the initial setup page for entering GitLab project ID, Ollama service URL, and filter settings.",
+      "details": "1. Create a new page in the Next.js application for initial setup.\n2. Implement input fields for GitLab project ID, Ollama service URL, and lists for label and substring filters.\n3. Add a button to update the Milestone list from the GitLab API.\n4. Use React state to manage form inputs and persist settings to SQLite using Prisma ORM.",
+      "testStrategy": "Write unit tests to ensure form inputs are correctly managed and settings are saved to the database.",
+      "priority": "medium",
+      "dependencies": [
+        1
+      ],
+      "status": "pending",
+      "subtasks": [
+        {
+          "id": 1,
+          "title": "Design and Implement the Initial Setup Page UI",
+          "description": "Create a React component for the initial setup page, including input fields for GitLab project ID, Ollama service URL, filter settings, and a button to update the Milestone list.",
+          "dependencies": [],
+          "details": "Develop a user-friendly interface using React components. Ensure each input field is labeled appropriately and the layout is intuitive. The 'Update Milestone List' button should be prominently placed for easy access.",
+          "status": "pending",
+          "parentTaskId": 3
+        },
+        {
+          "id": 2,
+          "title": "Manage Form State with React",
+          "description": "Implement state management for the form using React's state management techniques to handle user input and form validation.",
+          "dependencies": [
+            1
+          ],
+          "details": "Utilize React's useState hook to manage form state. Implement controlled components for each input field to handle user input effectively. Consider using libraries like Formik for efficient form state management and validation.",
+          "status": "pending",
+          "parentTaskId": 3
+        },
+        {
+          "id": 3,
+          "title": "Integrate Prisma ORM with SQLite",
+          "description": "Set up Prisma ORM to interact with an SQLite database for persisting the form settings.",
+          "dependencies": [],
+          "details": "Initialize Prisma in the project and configure it to use SQLite as the database provider. Define the schema for storing form settings and generate the necessary Prisma Client.",
+          "status": "pending",
+          "parentTaskId": 3
+        },
+        {
+          "id": 4,
+          "title": "Implement Form Submission and Persist Settings to SQLite",
+          "description": "Handle form submission to save the settings into the SQLite database using Prisma ORM.",
+          "dependencies": [
+            3,
+            4
+          ],
+          "details": "Create a function to handle form submission, validate the input data, and use Prisma Client to persist the settings into the SQLite database. Ensure error handling is in place for database operations.",
+          "status": "pending",
+          "parentTaskId": 3
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Integrate GitLab API",
+      "description": "Integrate the GitLab API to fetch Milestones and Merge Requests.",
+      "details": "1. Use @gitbeaker/node to connect to the GitLab API.\n2. Implement functions to fetch Milestones and Merge Requests for a given project ID.\n3. Ensure that API calls respect the user's filter settings for labels and substrings.",
+      "testStrategy": "Mock GitLab API responses and write integration tests to verify data fetching and filtering logic.",
+      "priority": "medium",
+      "dependencies": [
+        1
+      ],
+      "status": "pending",
+      "subtasks": [
+        {
+          "id": 1,
+          "title": "Set Up GitLab API Connection Using @gitbeaker/node",
+          "description": "Establish a connection to the GitLab API by configuring the @gitbeaker/node library with the appropriate host URL and personal access token.",
+          "dependencies": [],
+          "details": "Install the @gitbeaker/node package and initialize the GitLab API client with the necessary authentication details. Ensure that the host URL points to your GitLab instance and that the personal access token has the required permissions.",
+          "status": "pending",
+          "parentTaskId": 4
+        },
+        {
+          "id": 2,
+          "title": "Implement Functions to Fetch Milestones and Merge Requests",
+          "description": "Develop functions that utilize the GitLab API client to retrieve project milestones and merge requests.",
+          "dependencies": [
+            1
+          ],
+          "details": "Create asynchronous functions that call the appropriate endpoints to fetch milestones and merge requests. Handle pagination and potential errors gracefully to ensure robust data retrieval.",
+          "status": "pending",
+          "parentTaskId": 4
+        },
+        {
+          "id": 3,
+          "title": "Incorporate User-Defined Filters into API Calls",
+          "description": "Enhance the data retrieval functions to apply user-defined filters when fetching milestones and merge requests.",
+          "dependencies": [
+            3
+          ],
+          "details": "Modify the functions to accept filter parameters such as state, labels, or date ranges. Pass these parameters to the API calls to retrieve data that matches the user's criteria.",
+          "status": "pending",
+          "parentTaskId": 4
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Develop Milestone Sidebar",
+      "description": "Create a sidebar component to display and select Milestones.",
+      "details": "1. Implement a sidebar component in React to list all Milestones fetched from the GitLab API.\n2. Allow users to select a Milestone, which will open the Release Notes page for that Milestone.\n3. Persist the last selected Milestone in the database for default selection on next visit.",
+      "testStrategy": "Write unit tests to ensure Milestones are correctly displayed and selection is persisted.",
+      "priority": "medium",
+      "dependencies": [
+        3,
+        4
+      ],
+      "status": "pending",
+      "subtasks": [
+        {
+          "id": 1,
+          "title": "Develop Sidebar Component UI",
+          "description": "Create a sidebar component that lists milestones fetched from the GitLab API, allowing users to select a milestone to view its release notes.",
+          "dependencies": [],
+          "details": "Design and implement a sidebar component in React that displays a list of milestones. Each milestone should be selectable, and selecting one should navigate the user to the corresponding release notes page.",
+          "status": "pending",
+          "parentTaskId": 5
+        },
+        {
+          "id": 2,
+          "title": "Integrate GitLab API to Fetch Milestones",
+          "description": "Implement functionality to fetch milestones from the GitLab API and display them in the sidebar component.",
+          "dependencies": [
+            1
+          ],
+          "details": "Utilize the GitLab API to retrieve a list of project milestones and populate the sidebar component with this data. Ensure proper handling of API responses and errors.",
+          "status": "pending",
+          "parentTaskId": 5
+        },
+        {
+          "id": 3,
+          "title": "Implement Persistent Storage for Last Selected Milestone",
+          "description": "Ensure the last selected milestone is persisted in the database and restored when the user returns to the application.",
+          "dependencies": [
+            1,
+            3
+          ],
+          "details": "Develop functionality to store the user's last selected milestone in the database. Upon returning to the application, retrieve this information to restore the user's previous selection in the sidebar.",
+          "status": "pending",
+          "parentTaskId": 5
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Process Merge Requests",
+      "description": "Implement functionality to process Merge Requests for a selected Milestone.",
+      "details": "1. Fetch all Merge Requests for the selected Milestone.\n2. Exclude Merge Requests based on user-defined labels and substrings.\n3. Display processing progress and allow users to exclude or clean technical details from Merge Requests using LLM.",
+      "testStrategy": "Write integration tests to verify correct exclusion of Merge Requests and processing logic.",
+      "priority": "medium",
+      "dependencies": [
+        4,
+        5
+      ],
+      "status": "pending",
+      "subtasks": [
+        {
+          "id": 1,
+          "title": "Получение списка Merge Requests из GitLab",
+          "description": "Использовать GitLab API для извлечения списка Merge Requests.",
+          "dependencies": [],
+          "details": "Реализовать функцию, которая отправляет GET-запрос к эндпоинту GitLab API для получения списка Merge Requests. Убедиться, что запросы аутентифицированы и обрабатывают пагинацию результатов.",
+          "status": "pending",
+          "parentTaskId": 6
+        },
+        {
+          "id": 2,
+          "title": "Фильтрация Merge Requests по статусу",
+          "description": "Отфильтровать полученные Merge Requests по их статусу (открытые, закрытые, слитые).",
+          "dependencies": [
+            1
+          ],
+          "details": "Реализовать логику фильтрации списка Merge Requests на основе их статуса, используя параметры, такие как 'state' (например, 'opened', 'closed', 'merged').",
+          "status": "pending",
+          "parentTaskId": 6
+        },
+        {
+          "id": 3,
+          "title": "Исключение Merge Requests по меткам и подстрокам",
+          "description": "Исключить Merge Requests, содержащие определенные метки или подстроки в названии или описании.",
+          "dependencies": [
+            3
+          ],
+          "details": "Реализовать функцию, которая проверяет наличие определенных меток или подстрок в названии или описании Merge Requests и исключает их из списка.",
+          "status": "pending",
+          "parentTaskId": 6
+        },
+        {
+          "id": 4,
+          "title": "Интеграция с LLM для очистки данных Merge Requests",
+          "description": "Использовать большие языковые модели для очистки и нормализации данных Merge Requests.",
+          "dependencies": [
+            4
+          ],
+          "details": "Реализовать интеграцию с LLM для обработки и очистки данных Merge Requests, включая удаление дубликатов, исправление ошибок и нормализацию формата данных.",
+          "status": "pending",
+          "parentTaskId": 6
+        },
+        {
+          "id": 5,
+          "title": "Реализация отображения прогресса обработки Merge Requests",
+          "description": "Создать пользовательский интерфейс для отображения прогресса обработки Merge Requests.",
+          "dependencies": [
+            5
+          ],
+          "details": "Реализовать UI-компонент, который отображает прогресс обработки Merge Requests, включая индикаторы загрузки и статус выполнения.",
+          "status": "pending",
+          "parentTaskId": 6
+        },
+        {
+          "id": 6,
+          "title": "Обработка ошибок при работе с Merge Requests",
+          "description": "Реализовать механизмы обработки ошибок, возникающих при получении и обработке Merge Requests.",
+          "dependencies": [
+            1,
+            3,
+            4,
+            5,
+            6
+          ],
+          "details": "Добавить обработку возможных ошибок, таких как сетевые сбои, ошибки аутентификации, ошибки API и другие исключительные ситуации, с соответствующими сообщениями для пользователя.",
+          "status": "pending",
+          "parentTaskId": 6
+        },
+        {
+          "id": 7,
+          "title": "Отображение обработанных Merge Requests в пользовательском интерфейсе",
+          "description": "Реализовать UI для отображения списка обработанных Merge Requests.",
+          "dependencies": [
+            6,
+            7
+          ],
+          "details": "Создать интерфейс, который отображает список обработанных Merge Requests с возможностью сортировки, фильтрации и просмотра деталей каждого запроса.",
+          "status": "pending",
+          "parentTaskId": 6
+        },
+        {
+          "id": 8,
+          "title": "Тестирование всех компонентов обработки Merge Requests",
+          "description": "Провести тестирование всех компонентов, связанных с обработкой Merge Requests.",
+          "dependencies": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "details": "Разработать и выполнить тесты для каждого компонента, включая модульные тесты для функций и интеграционные тесты для взаимодействия между компонентами, чтобы обеспечить корректность и надежность системы.",
+          "status": "pending",
+          "parentTaskId": 6
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Generate Release Notes",
+      "description": "Generate final Release Notes document in Markdown format.",
+      "details": "1. Compile the processed Merge Requests into a Markdown document.\n2. Provide functionality to save the generated document to the database.\n3. Ensure the document can be regenerated after edits or exclusions.",
+      "testStrategy": "Write unit tests to verify Markdown generation and database storage.",
+      "priority": "medium",
+      "dependencies": [
+        6
+      ],
+      "status": "pending",
+      "subtasks": [
+        {
+          "id": 1,
+          "title": "Compile Processed Merge Requests into Markdown Format",
+          "description": "Gather all processed merge requests and format them into a structured Markdown document.",
+          "dependencies": [],
+          "details": "Utilize tools like GitHub's automatically generated release notes feature to compile merged pull requests into a Markdown document. This includes listing merged pull requests, contributors, and a link to the full changelog. [Source: GitHub Docs](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes)",
+          "status": "pending",
+          "parentTaskId": 7
+        },
+        {
+          "id": 2,
+          "title": "Save the Release Notes Document to the Database",
+          "description": "Store the generated Markdown release notes document in the database for persistence and future retrieval.",
+          "dependencies": [
+            1
+          ],
+          "details": "Implement a mechanism to save the Markdown document into the database, ensuring that it is stored securely and can be accessed or modified as needed.",
+          "status": "pending",
+          "parentTaskId": 7
+        },
+        {
+          "id": 3,
+          "title": "Implement Regeneration Capability for Edited or Excluded Merge Requests",
+          "description": "Ensure that the release notes can be regenerated after any edits or exclusions of merge requests.",
+          "dependencies": [
+            3
+          ],
+          "details": "Develop a system that allows for the dynamic regeneration of the release notes document, accommodating any changes such as edits or exclusions of specific merge requests. This may involve setting up configurations to exclude certain labels or authors from appearing in the release notes. [Source: GitHub Docs](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes)",
+          "status": "pending",
+          "parentTaskId": 7
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Implement Multi-Project Support",
+      "description": "Add support for managing multiple projects within the application.",
+      "details": "1. Extend the database schema to support multiple projects with relationships to Milestones and Merge Requests.\n2. Implement UI changes to allow users to switch between projects.\n3. Ensure all operations respect the context of the selected project.",
+      "testStrategy": "Write integration tests to verify multi-project functionality and data isolation.",
+      "priority": "low",
+      "dependencies": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "status": "pending",
+      "subtasks": [
+        {
+          "id": 1,
+          "title": "Extend Database Schema for Multi-Project Support",
+          "description": "Modify the existing database schema to accommodate multiple projects, ensuring data integrity and efficient retrieval.",
+          "dependencies": [],
+          "details": "Add necessary tables and relationships to support multiple projects, such as a 'Projects' table and foreign keys linking existing data to specific projects.",
+          "status": "pending",
+          "parentTaskId": 8
+        },
+        {
+          "id": 2,
+          "title": "Update API Endpoints to Handle Project Context",
+          "description": "Enhance API endpoints to manage and process data within the context of specific projects.",
+          "dependencies": [
+            1
+          ],
+          "details": "Modify existing API endpoints to include project identifiers, ensuring that requests and responses are scoped to the appropriate project.",
+          "status": "pending",
+          "parentTaskId": 8
+        },
+        {
+          "id": 3,
+          "title": "Develop UI Components for Project Switching",
+          "description": "Create user interface elements that allow users to switch between different projects seamlessly.",
+          "dependencies": [
+            3
+          ],
+          "details": "Implement dropdown menus or navigation bars that enable users to select and switch between projects, updating the UI accordingly.",
+          "status": "pending",
+          "parentTaskId": 8
+        },
+        {
+          "id": 4,
+          "title": "Implement Context Scoping in Services",
+          "description": "Ensure that backend services operate within the context of the selected project to maintain data consistency.",
+          "dependencies": [
+            3
+          ],
+          "details": "Update service layers to handle project-specific data by passing and validating project identifiers in service methods.",
+          "status": "pending",
+          "parentTaskId": 8
+        },
+        {
+          "id": 5,
+          "title": "Manage Resources Across Multiple Projects",
+          "description": "Develop mechanisms to allocate and monitor resources effectively across different projects.",
+          "dependencies": [
+            1,
+            5
+          ],
+          "details": "Implement resource management features that track resource usage and availability, preventing overallocation and conflicts between projects.",
+          "status": "pending",
+          "parentTaskId": 8
+        },
+        {
+          "id": 6,
+          "title": "Conduct Comprehensive Testing for Multi-Project Functionality",
+          "description": "Perform thorough testing to ensure that multi-project support works correctly and does not introduce regressions.",
+          "dependencies": [
+            4,
+            5,
+            6
+          ],
+          "details": "Develop and execute test cases covering various scenarios, including project creation, switching, data isolation, and resource allocation.",
+          "status": "pending",
+          "parentTaskId": 8
+        },
+        {
+          "id": 7,
+          "title": "Implement Role-Based Access Control for Projects",
+          "description": "Set up access control mechanisms to manage user permissions on a per-project basis.",
+          "dependencies": [
+            1
+          ],
+          "details": "Define roles and permissions for different user types, ensuring that users can only access and modify data within projects they are authorized for.",
+          "status": "pending",
+          "parentTaskId": 8
+        },
+        {
+          "id": 8,
+          "title": "Optimize Performance for Multi-Project Queries",
+          "description": "Enhance database queries and indexing strategies to maintain performance with the addition of multi-project support.",
+          "dependencies": [
+            1
+          ],
+          "details": "Analyze and optimize SQL queries to handle project-specific data efficiently, and update indexing to support quick retrieval of project-related information.",
+          "status": "pending",
+          "parentTaskId": 8
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Setup CI/CD Pipeline",
+      "description": "Configure GitLab CI for building, testing, and deploying the application.",
+      "details": "1. Create a .gitlab-ci.yml file to define the CI/CD pipeline.\n2. Include stages for building, testing, Docker image creation, and deployment.\n3. Ensure the pipeline runs unit tests on pre-commit, integration tests on push, and e2e tests as part of the full matrix.",
+      "testStrategy": "Test the pipeline by pushing changes and verifying each stage completes successfully.",
+      "priority": "high",
+      "dependencies": [
+        1
+      ],
+      "status": "pending",
+      "subtasks": [
+        {
+          "id": 1,
+          "title": "Создание файла .gitlab-ci.yml",
+          "description": "Создать файл .gitlab-ci.yml в корне репозитория для определения конфигурации CI/CD.",
+          "dependencies": [],
+          "details": "Файл .gitlab-ci.yml будет содержать определения стадий, заданий и необходимых параметров для автоматизации процессов сборки, тестирования и развертывания.",
+          "status": "pending",
+          "parentTaskId": 9
+        },
+        {
+          "id": 2,
+          "title": "Определение стадий в .gitlab-ci.yml",
+          "description": "Определить стадии (stages) в файле .gitlab-ci.yml, такие как build, test и deploy.",
+          "dependencies": [
+            1
+          ],
+          "details": "Стадии определяют последовательность выполнения заданий в конвейере. Например, стадия build для сборки, test для тестирования и deploy для развертывания.",
+          "status": "pending",
+          "parentTaskId": 9
+        },
+        {
+          "id": 3,
+          "title": "Настройка Docker-in-Docker в CI/CD",
+          "description": "Настроить Docker-in-Docker (DinD) для выполнения Docker-команд в конвейере GitLab CI/CD.",
+          "dependencies": [
+            1
+          ],
+          "details": "Добавить сервис docker:dind и установить переменные окружения, такие как DOCKER_DRIVER и DOCKER_TLS_CERTDIR, для обеспечения работы Docker внутри Docker.",
+          "status": "pending",
+          "parentTaskId": 9
+        },
+        {
+          "id": 4,
+          "title": "Реализация задания для тестирования",
+          "description": "Добавить задание для выполнения тестов в конвейере.",
+          "dependencies": [
+            3
+          ],
+          "details": "Создать задание в стадии test, которое будет запускать тесты с использованием выбранного инструмента тестирования, например, pytest для Python или JUnit для Java.",
+          "status": "pending",
+          "parentTaskId": 9
+        },
+        {
+          "id": 5,
+          "title": "Управление артефактами в конвейере",
+          "description": "Настроить сохранение и передачу артефактов между заданиями.",
+          "dependencies": [
+            5
+          ],
+          "details": "Определить артефакты, такие как скомпилированные бинарные файлы или отчеты о тестировании, и настроить их сохранение и использование в последующих стадиях.",
+          "status": "pending",
+          "parentTaskId": 9
+        },
+        {
+          "id": 6,
+          "title": "Реализация шагов развертывания",
+          "description": "Добавить задание для развертывания приложения в целевой среде.",
+          "dependencies": [
+            6
+          ],
+          "details": "Создать задание в стадии deploy, которое будет выполнять развертывание приложения, например, путем копирования файлов на сервер или развертывания контейнера Docker.",
+          "status": "pending",
+          "parentTaskId": 9
+        },
+        {
+          "id": 7,
+          "title": "Настройка уведомлений о статусе конвейера",
+          "description": "Настроить уведомления о результатах выполнения конвейера.",
+          "dependencies": [
+            7
+          ],
+          "details": "Добавить интеграцию с системами уведомлений, такими как email или Slack, для информирования команды о статусе выполнения конвейера.",
+          "status": "pending",
+          "parentTaskId": 9
+        },
+        {
+          "id": 8,
+          "title": "Документирование процесса настройки CI/CD",
+          "description": "Создать документацию по настройке и использованию конвейера CI/CD.",
+          "dependencies": [
+            8
+          ],
+          "details": "Написать подробное руководство, описывающее каждый шаг настройки конвейера, включая примеры конфигурации и советы по устранению неполадок.",
+          "status": "pending",
+          "parentTaskId": 9
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Implement Data Backup",
+      "description": "Set up automatic and scheduled backups of the SQLite database using MinIO.",
+      "details": "1. Configure MinIO for storing database backups.\n2. Implement scripts to perform automatic and scheduled backups.\n3. Ensure backups are securely stored and can be restored if needed.",
+      "testStrategy": "Test backup and restore functionality by simulating data loss and recovery.",
+      "priority": "medium",
+      "dependencies": [
+        1
+      ],
+      "status": "pending",
+      "subtasks": [
+        {
+          "id": 1,
+          "title": "Install and Configure MinIO Server",
+          "description": "Set up MinIO as the object storage solution for storing SQLite database backups.",
+          "dependencies": [],
+          "details": "Install MinIO on the server, configure access keys, and set up a bucket for storing backups. Ensure the MinIO service is running and accessible.",
+          "status": "pending",
+          "parentTaskId": 10
+        },
+        {
+          "id": 2,
+          "title": "Develop and Schedule SQLite Backup Script",
+          "description": "Create a script to perform regular backups of the SQLite database and upload them to MinIO.",
+          "dependencies": [
+            1
+          ],
+          "details": "Write a shell or Python script that exports the SQLite database, compresses the backup file, and uploads it to the MinIO bucket. Schedule the script to run at desired intervals using cron jobs.",
+          "status": "pending",
+          "parentTaskId": 10
+        },
+        {
+          "id": 3,
+          "title": "Implement Secure Storage and Restoration Procedures",
+          "description": "Ensure backups are securely stored and establish a process for restoring the SQLite database from MinIO.",
+          "dependencies": [
+            1,
+            3
+          ],
+          "details": "Configure MinIO with TLS certificates for secure data transmission. Develop and test a restoration script to retrieve backups from MinIO and restore the SQLite database, verifying data integrity.",
+          "status": "pending",
+          "parentTaskId": 10
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Containerize Application",
+      "description": "Create a Docker container for the application.",
+      "details": "1. Write a Dockerfile to containerize the Next.js application.\n2. Ensure the container includes all necessary dependencies and environment configurations.\n3. Test the container locally before deployment.",
+      "testStrategy": "Build and run the Docker container locally to verify it starts correctly and serves the application.",
+      "priority": "medium",
+      "dependencies": [
+        1
+      ],
+      "status": "pending",
+      "subtasks": [
+        {
+          "id": 1,
+          "title": "Write a Dockerfile for the Application",
+          "description": "Create a Dockerfile that defines the environment and dependencies required to run the application.",
+          "dependencies": [],
+          "details": "The Dockerfile should specify the base image, set the working directory, copy application files, install dependencies, expose necessary ports, and define the command to run the application. For example, for a Node.js application, you might use the 'node:lts-alpine' base image, set '/app' as the working directory, copy package.json and package-lock.json, run 'npm install', copy the rest of the application code, expose port 3000, and set the command to 'node src/index.js'.",
+          "status": "pending",
+          "parentTaskId": 11
+        },
+        {
+          "id": 2,
+          "title": "Build the Docker Image",
+          "description": "Use the Dockerfile to build a Docker image of the application.",
+          "dependencies": [
+            1
+          ],
+          "details": "Navigate to the directory containing the Dockerfile and run the command 'docker build -t <image-name> .', replacing '<image-name>' with a suitable name for your image. This command will execute the instructions in the Dockerfile to create the Docker image.",
+          "status": "pending",
+          "parentTaskId": 11
+        },
+        {
+          "id": 3,
+          "title": "Test the Docker Container Locally",
+          "description": "Run the Docker container locally to ensure it functions correctly before deployment.",
+          "dependencies": [
+            2
+          ],
+          "details": "Start the container using the command 'docker run -p <host-port>:<container-port> <image-name>', replacing '<host-port>' and '<container-port>' with the appropriate port numbers and '<image-name>' with the name of your Docker image. Verify that the application is accessible and functioning as expected by navigating to 'http://localhost:<host-port>' in your web browser.",
+          "status": "pending",
+          "parentTaskId": 11
+        }
+      ]
+    }
+  ]
+}

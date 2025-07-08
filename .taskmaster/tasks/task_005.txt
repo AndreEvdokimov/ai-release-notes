@@ -1,0 +1,33 @@
+# Task ID: 5
+# Title: Develop Milestone Sidebar
+# Status: pending
+# Dependencies: 3, 4
+# Priority: medium
+# Description: Create a sidebar component to display and select Milestones.
+# Details:
+1. Implement a sidebar component in React to list all Milestones fetched from the GitLab API.
+2. Allow users to select a Milestone, which will open the Release Notes page for that Milestone.
+3. Persist the last selected Milestone in the database for default selection on next visit.
+
+# Test Strategy:
+Write unit tests to ensure Milestones are correctly displayed and selection is persisted.
+
+# Subtasks:
+## 1. Develop Sidebar Component UI [pending]
+### Dependencies: None
+### Description: Create a sidebar component that lists milestones fetched from the GitLab API, allowing users to select a milestone to view its release notes.
+### Details:
+Design and implement a sidebar component in React that displays a list of milestones. Each milestone should be selectable, and selecting one should navigate the user to the corresponding release notes page.
+
+## 2. Integrate GitLab API to Fetch Milestones [pending]
+### Dependencies: 5.1
+### Description: Implement functionality to fetch milestones from the GitLab API and display them in the sidebar component.
+### Details:
+Utilize the GitLab API to retrieve a list of project milestones and populate the sidebar component with this data. Ensure proper handling of API responses and errors.
+
+## 3. Implement Persistent Storage for Last Selected Milestone [pending]
+### Dependencies: 5.1, 5.3
+### Description: Ensure the last selected milestone is persisted in the database and restored when the user returns to the application.
+### Details:
+Develop functionality to store the user's last selected milestone in the database. Upon returning to the application, retrieve this information to restore the user's previous selection in the sidebar.
+

@@ -1,0 +1,147 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+# TDD Workflow - Методология разработки через тестирование
+
+## **Обязательная последовательность разработки**
+
+### **1. Unit тесты ПЕРВЫМИ**
+- **ВСЕГДА** создавайте unit тесты ПЕРЕД написанием кода
+- Размещайте unit тесты в [`__tests__/unit/`](mdc:__tests__/unit)
+- Тесты должны описывать ожидаемое поведение функции/компонента
+- **❌ ЗАПРЕЩЕНО:** Писать код без предварительных unit тестов
+
+```typescript
+// ✅ DO: Сначала тест
+describe('calculateSum', () => {
+  it('should return sum of two numbers', () => {
+    expect(calculateSum(2, 3)).toBe(5);
+  });
+
+  it('should handle negative numbers', () => {
+    expect(calculateSum(-1, 1)).toBe(0);
+  });
+});
+
+// Затем реализация
+export const calculateSum = (a: number, b: number): number => {
+  return a + b;
+};
+```
+
+### **2. Реализация функционала**
+- Пишите минимальный код, который заставит тесты пройти
+- **Принцип:** Red → Green → Refactor
+- Следуйте интерфейсу, определённому в тестах
+
+### **3. Проверка Unit тестов**
+- **ОБЯЗАТЕЛЬНО** запускайте `npm run test:unit` или `yarn test:unit` после каждой реализации
+- **При провале тестов:**
+  - Анализируйте причину: ошибка в тестах или в коде?
+  - Исправляйте проблему
+  - Повторяйте до прохождения всех тестов
+
+```bash
+# Запуск unit тестов
+npm run test:unit
+```
+
+### **4. Integration тесты**
+- После успешных unit тестов создавайте integration тесты
+- Размещайте в [`__tests__/integration/`](mdc:__tests__/integration)
+- Тестируйте взаимодействие между модулями
+- Пример: [`api.test.ts`](mdc:__tests__/integration/api.test.ts)
+
+```typescript
+// ✅ DO: Integration тест
+describe('API Integration', () => {
+  it('should process API response and transform data', async () => {
+    const apiService = new ApiService();
+    const dataProcessor = new DataProcessor();
+
+    const response = await apiService.fetchData();
+    const result = dataProcessor.transform(response);
+
+    expect(result).toMatchExpectedStructure();
+  });
+});
+```
+
+### **5. E2E тесты**
+- Создавайте только если функционал доступен в UI
+- Размещайте в [`__tests__/e2e/`](mdc:__tests__/e2e)
+- Используйте Playwright (см. [`playwright.config.ts`](mdc:playwright.config.ts))
+- Тестируйте полные пользовательские сценарии
+
+```typescript
+// ✅ DO: E2E тест
+test('user can complete full workflow', async ({ page }) => {
+  await page.goto('/');
+  await page.click('[data-testid="start-button"]');
+  await page.fill('[data-testid="input"]', 'test data');
+  await page.click('[data-testid="submit"]');
+
+  await expect(page.locator('[data-testid="result"]')).toContainText('Success');
+});
+```
+
+## **Команды для запуска тестов**
+
+```bash
+# Unit тесты
+npm run test:unit
+
+# Integration тесты
+npm test:integration
+
+# E2E тесты (для запуска с остановкой процесса в конце, без паузы)
+npm run test:e2e:list
+
+# Все тесты
+npm run test:all
+```
+
+## **Запуск всех тестов перед коммитом**
+
+После того как все сделано по текущей задаче, нужно еще раз проверить, что все работает - запустить все тесты:
+
+```bash
+# Все тесты
+npm run test:all
+```
+
+И финально - обязательно запустить все lint команды (т.к. если они не выполнятся, то pipeline упадет в CI):
+
+- yarn lint
+- yarn prettier:check
+- yarn typecheck
+- yarn lint:all
+
+## **Контрольные вопросы перед коммитом**
+
+- ✅ Написаны ли unit тесты для всего нового функционала?
+- ✅ Проходят ли все unit тесты?
+- ✅ Созданы ли integration тесты для взаимодействий?
+- ✅ Проходят ли integration тесты?
+- ✅ Нужны ли E2E тесты? Если да - созданы ли они?
+- ✅ Проходят ли все тесты в проекте?
+
+## **❌ АНТИ-ПАТТЕРНЫ TDD**
+
+- Написание кода без предварительных тестов
+- Игнорирование провалившихся тестов
+- Написание тестов после реализации
+- Пропуск integration тестов
+- Коммит кода с падающими тестами
+
+## **🎯 ЦЕЛЬ TDD**
+
+- Гарантированное покрытие тестами
+- Лучший дизайн API
+- Уверенность в стабильности кода
+- Простота рефакторинга
+- Документирование поведения через тесты
+
+**Помните:** TDD - это не о тестах, это о дизайне и качестве кода!

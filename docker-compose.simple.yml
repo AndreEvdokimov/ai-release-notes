@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      target: dev
+      # Кеширование для ускорения повторных сборок
+      cache_from:
+        - node:22-alpine
+      args:
+        BUILDKIT_INLINE_CACHE: 1
+    ports:
+      - "3056:3000"
+    environment:
+      - NODE_ENV=test
+      - DATABASE_URL=file:./test-e2e-docker.db
+      - PORT=3000
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+      # Кеш для Yarn
+      - yarn_cache:/usr/local/share/.cache/yarn
+    command: >
+      sh -c "
+        rm -f test-e2e-docker.db &&
+        yarn prisma db push --force-reset &&
+        yarn dev
+      "
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  yarn_cache:
+
+networks:
+  default:
+    driver: bridge

@@ -1,0 +1,33 @@
+# Task ID: 4
+# Title: Integrate GitLab API
+# Status: pending
+# Dependencies: 1
+# Priority: medium
+# Description: Integrate the GitLab API to fetch Milestones and Merge Requests.
+# Details:
+1. Use @gitbeaker/node to connect to the GitLab API.
+2. Implement functions to fetch Milestones and Merge Requests for a given project ID.
+3. Ensure that API calls respect the user's filter settings for labels and substrings.
+
+# Test Strategy:
+Mock GitLab API responses and write integration tests to verify data fetching and filtering logic.
+
+# Subtasks:
+## 1. Set Up GitLab API Connection Using @gitbeaker/node [pending]
+### Dependencies: None
+### Description: Establish a connection to the GitLab API by configuring the @gitbeaker/node library with the appropriate host URL and personal access token.
+### Details:
+Install the @gitbeaker/node package and initialize the GitLab API client with the necessary authentication details. Ensure that the host URL points to your GitLab instance and that the personal access token has the required permissions.
+
+## 2. Implement Functions to Fetch Milestones and Merge Requests [pending]
+### Dependencies: 4.1
+### Description: Develop functions that utilize the GitLab API client to retrieve project milestones and merge requests.
+### Details:
+Create asynchronous functions that call the appropriate endpoints to fetch milestones and merge requests. Handle pagination and potential errors gracefully to ensure robust data retrieval.
+
+## 3. Incorporate User-Defined Filters into API Calls [pending]
+### Dependencies: 4.3
+### Description: Enhance the data retrieval functions to apply user-defined filters when fetching milestones and merge requests.
+### Details:
+Modify the functions to accept filter parameters such as state, labels, or date ranges. Pass these parameters to the API calls to retrieve data that matches the user's criteria.
+

@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "generatedAt": "2025-06-06T09:47:25.485Z",
+    "tasksAnalyzed": 11,
+    "totalTasks": 11,
+    "analysisCount": 11,
+    "thresholdScore": 5,
+    "projectName": "Taskmaster",
+    "usedResearch": true
+  },
+  "complexityAnalysis": [
+    {
+      "taskId": 1,
+      "taskTitle": "Setup Project Repository",
+      "complexityScore": 3,
+      "recommendedSubtasks": 5,
+      "expansionPrompt": "Please break down setting up the project repository using the Mantine Next.js template into 5 detailed subtasks covering cloning, Git initialization, TypeScript configuration, dependency installation, and ESLint/Prettier setup.",
+      "reasoning": "This is a straightforward initial setup with a fixed sequence of steps and well-documented tools."
+    },
+    {
+      "taskId": 2,
+      "taskTitle": "Инициализация и настройка тестирования: unit, integration, e2e согласно PRD.txt",
+      "complexityScore": 6,
+      "recommendedSubtasks": 5,
+      "expansionPrompt": "Define 5 subtasks to install and configure Jest for unit tests, set up a test database for integration tests, configure Playwright for e2e tests, add test scripts to package.json, and integrate all tests into the CI/CD pipeline.",
+      "reasoning": "Multiple test frameworks and environments plus CI integration increase coordination and configuration complexity."
+    },
+    {
+      "taskId": 3,
+      "taskTitle": "Implement Initial Setup Page",
+      "complexityScore": 5,
+      "recommendedSubtasks": 4,
+      "expansionPrompt": "Outline 4 subtasks for designing the setup page UI, managing form state with React, integrating Prisma ORM with SQLite, and implementing form submission plus persistence.",
+      "reasoning": "Combines UI, state management, database schema, and persistence logic into one feature with moderate complexity."
+    },
+    {
+      "taskId": 4,
+      "taskTitle": "Integrate GitLab API",
+      "complexityScore": 4,
+      "recommendedSubtasks": 3,
+      "expansionPrompt": "List 3 subtasks for setting up the GitLab API client with @gitbeaker/node, implementing functions to fetch milestones and merge requests, and applying user-defined filters.",
+      "reasoning": "A standard API integration with authentication, data retrieval, and parameter handling."
+    },
+    {
+      "taskId": 5,
+      "taskTitle": "Develop Milestone Sidebar",
+      "complexityScore": 4,
+      "recommendedSubtasks": 3,
+      "expansionPrompt": "Define 3 subtasks to build the sidebar UI for milestones, integrate the GitLab API to populate it, and implement persistence for the last selected milestone.",
+      "reasoning": "Typical UI component development with data binding and simple persistence."
+    },
+    {
+      "taskId": 6,
+      "taskTitle": "Process Merge Requests",
+      "complexityScore": 8,
+      "recommendedSubtasks": 6,
+      "expansionPrompt": "Break down MR processing into 6 subtasks covering retrieval from GitLab, status filtering, label/substring exclusion, LLM-based cleaning, progress UI, and error handling.",
+      "reasoning": "Multiple interdependent steps including API calls, filtering logic, AI integration, UI feedback, and robust error management increase complexity."
+    },
+    {
+      "taskId": 7,
+      "taskTitle": "Generate Release Notes",
+      "complexityScore": 5,
+      "recommendedSubtasks": 3,
+      "expansionPrompt": "List 3 subtasks to compile processed merge requests into Markdown, save the document to the database, and implement regeneration after edits or exclusions.",
+      "reasoning": "Translating data into formatted output with persistence and dynamic regeneration."
+    },
+    {
+      "taskId": 8,
+      "taskTitle": "Implement Multi-Project Support",
+      "complexityScore": 7,
+      "recommendedSubtasks": 6,
+      "expansionPrompt": "Outline 6 subtasks for extending the database schema, updating API endpoints, building UI for project switching, adding context scoping in services, resource management, and comprehensive testing.",
+      "reasoning": "Requires schema changes, API enhancements, UI updates, service modifications, resource considerations, and broad testing."
+    },
+    {
+      "taskId": 9,
+      "taskTitle": "Setup CI/CD Pipeline",
+      "complexityScore": 6,
+      "recommendedSubtasks": 7,
+      "expansionPrompt": "Define 7 subtasks to create .gitlab-ci.yml, define stages, configure Docker-in-Docker, add test jobs, manage artifacts, implement deployment, and set up notifications and documentation.",
+      "reasoning": "Multiple pipeline stages, containerization, artifact handling, deployment, and notifications require careful coordination."
+    },
+    {
+      "taskId": 10,
+      "taskTitle": "Implement Data Backup",
+      "complexityScore": 5,
+      "recommendedSubtasks": 3,
+      "expansionPrompt": "List 3 subtasks for installing and configuring MinIO, developing and scheduling the SQLite backup script, and implementing secure storage plus restoration procedures.",
+      "reasoning": "Involves external object storage, scripting, scheduling, and secure restore flows."
+    },
+    {
+      "taskId": 11,
+      "taskTitle": "Containerize Application",
+      "complexityScore": 4,
+      "recommendedSubtasks": 3,
+      "expansionPrompt": "Outline 3 subtasks to write a Dockerfile for the Next.js app, build the Docker image, and test the container locally.",
+      "reasoning": "A typical containerization workflow with well-defined steps."
+    }
+  ]
+}

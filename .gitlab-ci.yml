@@ -1,0 +1,238 @@
+# GitLab CI/CD Pipeline for AI Release Notes Generator
+# ! ATTENTION: We have Gitlab version 11.11.3 - all of this file should be compatible with it
+
+# Шаблон тегов для runner
+.runner_tags: &runner_tags
+  tags:
+    - linux
+    - docker
+
+image: node:20
+
+# Определяем стадии пайплайна
+stages:
+  - install
+  - lint
+  - test
+  - build
+  - deploy
+  - notify
+
+# Стадия установки зависимостей
+install:
+  stage: install
+  <<: *runner_tags
+  script:
+    - yarn install --frozen-lockfile
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+# Стадия линтинга и проверки кода
+lint:
+  stage: lint
+  <<: *runner_tags
+  dependencies:
+    - install
+  script:
+    - yarn lint
+    - yarn prettier:check
+    - yarn typecheck
+
+# Стадия unit тестов
+test:unit:
+  stage: test
+  <<: *runner_tags
+  dependencies:
+    - install
+  script:
+    - yarn test:unit
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    paths:
+      - coverage/
+    expire_in: 1 day
+
+# Стадия интеграционных тестов
+test:integration:
+  stage: test
+  <<: *runner_tags
+  dependencies:
+    - install
+  script:
+    - yarn test:integration
+  artifacts:
+    reports:
+      junit: integration-test-results.xml
+    expire_in: 1 day
+
+# Стадия e2e тестов
+test:e2e:
+  stage: test
+  <<: *runner_tags
+  image: mcr.microsoft.com/playwright:v1.52.0-noble
+  dependencies:
+    - install
+  variables:
+    NEXT_TELEMETRY_DISABLED: '1'
+    CI: 'true'
+  before_script:
+    - npm install -g yarn
+    - yarn install --frozen-lockfile
+  script:
+    - yarn test:e2e:docker
+  artifacts:
+    when: always
+    paths:
+      - test-results/
+    expire_in: 1 day
+
+# Стадия сборки приложения
+build:
+  stage: build
+  <<: *runner_tags
+  dependencies:
+    - install
+  script:
+    - yarn build
+  artifacts:
+    paths:
+      - .next/
+    expire_in: 1 day
+
+# Стадия развертывания в production (только для main ветки)
+deploy:production:
+  stage: deploy
+  image: docker:latest
+  services:
+    - docker:dind
+  <<: *runner_tags
+  dependencies:
+    - build
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: '/certs'
+    PRODUCTION_PORT: '3000'
+  before_script:
+    - docker info
+  script:
+    - echo "🚀 Deploying application to production..."
+    - echo "Building Docker image for production..."
+    - docker build -t ai-release-notes:latest .
+    - echo "Stopping existing production container (if exists)..."
+    - docker stop ai-release-notes-prod || true
+    - docker rm ai-release-notes-prod || true
+    - echo "Starting new production container..."
+    - docker run -d --name ai-release-notes-prod -p 3000:3000 ai-release-notes:latest
+    - echo "Waiting for application to start..."
+    - sleep 10
+    - echo "Performing health check..."
+    - curl -f http://localhost:3000/health || curl -f http://localhost:3000 || exit 1
+    - echo "✅ Production deployment completed successfully!"
+  only:
+    - main
+  environment:
+    name: production
+    url: http://localhost:3000
+
+# Стадия развертывания в feature окружения (для feature веток)
+deploy:feature:
+  stage: deploy
+  image: docker:latest
+  services:
+    - docker:dind
+  <<: *runner_tags
+  dependencies:
+    - build
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: '/certs'
+    FEATURE_PORT_BASE: '3100'
+  before_script:
+    - docker info
+    - export FEATURE_PORT=$((FEATURE_PORT_BASE + (CI_PIPELINE_ID % 100)))
+    - export CI_ENVIRONMENT_URL="http://localhost:$FEATURE_PORT"
+  script:
+    - FEATURE_PORT=$((FEATURE_PORT_BASE + (CI_PIPELINE_ID % 100)))
+    - echo "🚀 Deploying feature branch to environment feature/$CI_COMMIT_REF_SLUG..."
+    - echo "Using port $FEATURE_PORT for feature deployment"
+    - echo "Building Docker image for feature branch..."
+    - docker build -t ai-release-notes-feature-$CI_COMMIT_REF_SLUG:latest .
+    - echo "Stopping existing feature container (if exists)..."
+    - docker stop ai-release-notes-feature-$CI_COMMIT_REF_SLUG || true
+    - docker rm ai-release-notes-feature-$CI_COMMIT_REF_SLUG || true
+    - echo "Starting new feature container..."
+    - docker run -d --name ai-release-notes-feature-$CI_COMMIT_REF_SLUG -p $FEATURE_PORT:3000 ai-release-notes-feature-$CI_COMMIT_REF_SLUG:latest
+    - echo "Waiting for application to start..."
+    - sleep 10
+    - echo "Performing health check..."
+    - curl -f http://localhost:$FEATURE_PORT/health || curl -f http://localhost:$FEATURE_PORT || exit 1
+    - echo "Feature deployment completed successfully!"
+    - echo "Feature available at $CI_ENVIRONMENT_URL"
+  except:
+    - main
+  when: manual
+  allow_failure: false
+  environment:
+    name: feature/$CI_COMMIT_REF_SLUG
+    url: $CI_ENVIRONMENT_URL
+    on_stop: stop:feature
+
+# Остановка feature окружения
+stop:feature:
+  stage: deploy
+  image: docker:latest
+  services:
+    - docker:dind
+  <<: *runner_tags
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: '/certs'
+  script:
+    - echo "🛑 Stopping feature environment for $CI_COMMIT_REF_SLUG..."
+    - docker stop ai-release-notes-feature-$CI_COMMIT_REF_SLUG || true
+    - docker rm ai-release-notes-feature-$CI_COMMIT_REF_SLUG || true
+    - docker rmi ai-release-notes-feature-$CI_COMMIT_REF_SLUG:latest || true
+    - echo "✅ Feature environment cleaned up successfully!"
+  when: manual
+  except:
+    - main
+  environment:
+    name: feature/$CI_COMMIT_REF_SLUG
+    action: stop
+
+# Уведомление об успешном завершении пайплайна
+notify:success:
+  stage: notify
+  <<: *runner_tags
+  when: on_success
+  dependencies:
+    - deploy:production
+  script:
+    - echo "🎉 Pipeline completed successfully!"
+    - echo "✅ Deployment to production finished"
+    - echo "📊 All tests passed"
+    - echo "🚀 Application is now live at production"
+  only:
+    - main
+  variables:
+    NOTIFICATION_TYPE: 'success'
+    ENVIRONMENT: 'production'
+
+# Уведомление о неудачном завершении пайплайна
+notify:failure:
+  stage: notify
+  <<: *runner_tags
+  when: on_failure
+  allow_failure: true
+  script:
+    - echo "❌ Pipeline failed!"
+    - echo "🔍 Please check the failed jobs for details"
+    - echo "📋 Failed at job"
+    - echo "🌿 Branch - $CI_COMMIT_BRANCH"
+    - echo "👤 Triggered by user"
+  only:
+    - main
+  variables:
+    NOTIFICATION_TYPE: 'failure'

@@ -1,0 +1,102 @@
+# Task ID: 1
+# Title: Setup Project Repository
+# Status: done
+# Dependencies: None
+# Priority: medium
+# Description: Initialize the project repository using the Mantine Next.js template and configure TypeScript.
+# Details:
+1. Clone the Mantine Next.js template from the provided GitHub repository.
+2. Initialize a new Git repository.
+3. Set up TypeScript with strict mode enabled in tsconfig.json.
+4. Install necessary dependencies: @gitbeaker/node, @langchain/ollama, lodash, fs-extra, Next.js, React, Jest, Playwright, ESLint, and Prettier.
+5. Configure ESLint and Prettier with recommended rules for TypeScript.
+
+# Test Strategy:
+Verify that the project builds successfully and that ESLint and Prettier run without errors.
+
+# Subtasks:
+## 1. Clone the Mantine Next.js Template [done]
+### Dependencies: None
+### Description: Create a new project repository by cloning the Mantine Next.js template.
+### Details:
+Use the 'Use this template' feature on GitHub to create a new repository based on the Mantine Next.js template. This template includes essential configurations such as PostCSS setup, ColorSchemeScript, and other features.
+
+## 2. Initialize a Git Repository [done]
+### Dependencies: 1.1
+### Description: Set up version control by initializing a Git repository in the project directory.
+### Details:
+Navigate to the project directory and run 'git init' to initialize a new Git repository. This will allow you to track changes and collaborate with others.
+
+## 3. Configure TypeScript [done]
+### Dependencies: 1.1
+### Description: Ensure TypeScript is properly configured in the project.
+### Details:
+The Mantine Next.js template comes with TypeScript pre-configured. Verify the presence of 'tsconfig.json' in the project root to confirm TypeScript setup.
+
+## 4. Install Project Dependencies [done]
+### Dependencies: 1.1
+### Description: Install all necessary dependencies for the project.
+### Details:
+Run 'npm install' or 'yarn install' in the project directory to install all required packages as specified in 'package.json'.
+
+## 5. Set Up ESLint and Prettier [done]
+### Dependencies: 1.5
+### Description: Configure ESLint and Prettier for code linting and formatting.
+### Details:
+The Mantine Next.js template includes ESLint setup with 'eslint-config-mantine'. To integrate Prettier, install 'prettier' and 'eslint-config-prettier' as dev dependencies. Then, extend your ESLint configuration by adding 'prettier' to the 'extends' array to disable conflicting ESLint rules. Create a '.prettierrc.json' file in the project root with your preferred Prettier settings.
+
+## 6. Установка и настройка context7 с подключением MCP [done]
+### Dependencies: None
+### Description: Установка и настройка context7 с подключением MCP и скачиванием документации для актуальных зависимостей проекта
+### Details:
+Установить пакет context7, настроить файл .cursor/mcp.json для подключения к MCP-серверу context7, скачать и сохранить локально документацию (docs) для всех текущих зависимостей проекта
+<info added on 2025-06-06T13:57:44.989Z>
+Context7 - это MCP сервер, который предоставляет актуальную документацию для различных фреймворков и библиотек. Для успешной установки и настройки необходимо выполнить следующие этапы:
+
+1. Найти и изучить информацию о context7.com и их MCP сервере.
+2. Установить необходимые пакеты.
+3. Настроить .cursor/mcp.json для подключения к MCP серверу context7.
+4. Скачать документацию для текущих зависимостей проекта.
+</info added on 2025-06-06T13:57:44.989Z>
+<info added on 2025-06-06T13:58:15.166Z>
+Context7 - это MCP сервер от Upstash, который предоставляет актуальную документацию для различных фреймворков и библиотек прямо в IDE.
+
+Ключевые моменты:
+- Пакет: @upstash/context7-mcp 
+- Требования: Node.js >= 18.0.0
+- Поддерживает Cursor, VS Code, Windsurf, Claude и другие MCP-совместимые клиенты
+- Работает через команду "use context7" в промптах
+
+Для Cursor нужно обновить файл ~/.cursor/mcp.json:
+```json
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"]
+    }
+  }
+}
+```
+
+Альтернативы: bunx или deno если npx не работает.
+</info added on 2025-06-06T13:58:15.166Z>
+<info added on 2025-06-06T14:00:53.404Z>
+Настройка Context7 завершена успешно!
+
+Выполненные действия:
+1. ✅ Изучена документация Context7 - это MCP сервер от Upstash для актуальной документации
+2. ✅ Обновлен файл .cursor/mcp.json, добавлена конфигурация context7
+3. ✅ Проверена установка пакета @upstash/context7-mcp@latest - работает корректно
+
+Конфигурация добавлена в .cursor/mcp.json:
+```json
+"context7": {
+    "command": "npx", 
+    "args": ["-y", "@upstash/context7-mcp@latest"]
+}
+```
+
+Context7 готов к использованию! Теперь в промптах можно использовать "use context7" для получения актуальной документации по библиотекам проекта.
+</info added on 2025-06-06T14:00:53.404Z>
+

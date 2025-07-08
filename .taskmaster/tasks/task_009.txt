@@ -1,0 +1,69 @@
+# Task ID: 9
+# Title: Setup CI/CD Pipeline
+# Status: done
+# Dependencies: 1
+# Priority: high
+# Description: Configure GitLab CI for building, testing, and deploying the application.
+# Details:
+1. Create a .gitlab-ci.yml file to define the CI/CD pipeline.
+2. Include stages for building, testing, Docker image creation, and deployment.
+3. Ensure the pipeline runs unit tests on pre-commit, integration tests on push, and e2e tests as part of the full matrix.
+
+# Test Strategy:
+Test the pipeline by pushing changes and verifying each stage completes successfully.
+
+# Subtasks:
+## 1. Создание файла .gitlab-ci.yml [done]
+### Dependencies: None
+### Description: Создать файл .gitlab-ci.yml в корне репозитория для определения конфигурации CI/CD.
+### Details:
+Файл .gitlab-ci.yml будет содержать определения стадий, заданий и необходимых параметров для автоматизации процессов сборки, тестирования и развертывания.
+<info added on 2025-06-09T11:10:12.279Z>
+Созданы unit тесты для валидации .gitlab-ci.yml файла согласно TDD методологии. Тесты включают проверки базовой структуры (stages, image, cache), стадии install с установкой зависимостей и артефактами, стадии lint с проверками кода, стадии test (unit, integration, e2e тесты), стадии build с созданием артефактов, стадии deploy с ограничениями по веткам, а также Docker-in-Docker конфигурации для e2e тестов. Все тесты сейчас проваливаются (Red фаза), что корректно для TDD.
+</info added on 2025-06-09T11:10:12.279Z>
+
+## 2. Определение стадий в .gitlab-ci.yml [done]
+### Dependencies: 9.1
+### Description: Определить стадии (stages) в файле .gitlab-ci.yml, такие как build, test и deploy.
+### Details:
+Стадии определяют последовательность выполнения заданий в конвейере. Например, стадия build для сборки, test для тестирования и deploy для развертывания.
+
+## 3. Настройка Docker-in-Docker в CI/CD [done]
+### Dependencies: 9.1
+### Description: Настроить Docker-in-Docker (DinD) для выполнения Docker-команд в конвейере GitLab CI/CD.
+### Details:
+Добавить сервис docker:dind и установить переменные окружения, такие как DOCKER_DRIVER и DOCKER_TLS_CERTDIR, для обеспечения работы Docker внутри Docker.
+
+## 4. Реализация задания для тестирования [done]
+### Dependencies: 9.3
+### Description: Добавить задание для выполнения тестов в конвейере.
+### Details:
+Создать задание в стадии test, которое будет запускать тесты с использованием выбранного инструмента тестирования, например, pytest для Python или JUnit для Java.
+
+## 5. Управление артефактами в конвейере [done]
+### Dependencies: 9.5
+### Description: Настроить сохранение и передачу артефактов между заданиями.
+### Details:
+Определить артефакты, такие как скомпилированные бинарные файлы или отчеты о тестировании, и настроить их сохранение и использование в последующих стадиях.
+
+## 6. Реализация шагов развертывания [done]
+### Dependencies: 9.6
+### Description: Добавить задание для развертывания приложения в целевой среде.
+### Details:
+Создать задание в стадии deploy, которое будет выполнять развертывание приложения, например, путем копирования файлов на сервер или развертывания контейнера Docker.
+
+## 7. Настройка уведомлений о статусе конвейера [done]
+### Dependencies: 9.7
+### Description: Настроить уведомления о результатах выполнения конвейера.
+### Details:
+Добавить интеграцию с системами уведомлений, такими как email или Slack, для информирования команды о статусе выполнения конвейера.
+
+## 8. Документирование процесса настройки CI/CD [done]
+### Dependencies: 9.8
+### Description: Создать документацию по настройке и использованию конвейера CI/CD.
+### Details:
+Написать подробное руководство, описывающее каждый шаг настройки конвейера, включая примеры конфигурации и советы по устранению неполадок.
+<info added on 2025-06-09T11:24:01.308Z>
+Обновить файл .gitlab-ci.yml для обеспечения совместимости с GitLab версии 11.11.3. Заменить ключевое слово 'needs' на 'dependencies' и упростить структуру пайплайна, чтобы избежать использования функций, доступных только в более поздних версиях.
+</info added on 2025-06-09T11:24:01.308Z>
+

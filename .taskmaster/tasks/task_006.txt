@@ -1,0 +1,63 @@
+# Task ID: 6
+# Title: Process Merge Requests
+# Status: pending
+# Dependencies: 4, 5
+# Priority: medium
+# Description: Implement functionality to process Merge Requests for a selected Milestone.
+# Details:
+1. Fetch all Merge Requests for the selected Milestone.
+2. Exclude Merge Requests based on user-defined labels and substrings.
+3. Display processing progress and allow users to exclude or clean technical details from Merge Requests using LLM.
+
+# Test Strategy:
+Write integration tests to verify correct exclusion of Merge Requests and processing logic.
+
+# Subtasks:
+## 1. Получение списка Merge Requests из GitLab [pending]
+### Dependencies: None
+### Description: Использовать GitLab API для извлечения списка Merge Requests.
+### Details:
+Реализовать функцию, которая отправляет GET-запрос к эндпоинту GitLab API для получения списка Merge Requests. Убедиться, что запросы аутентифицированы и обрабатывают пагинацию результатов.
+
+## 2. Фильтрация Merge Requests по статусу [pending]
+### Dependencies: 6.1
+### Description: Отфильтровать полученные Merge Requests по их статусу (открытые, закрытые, слитые).
+### Details:
+Реализовать логику фильтрации списка Merge Requests на основе их статуса, используя параметры, такие как 'state' (например, 'opened', 'closed', 'merged').
+
+## 3. Исключение Merge Requests по меткам и подстрокам [pending]
+### Dependencies: 6.3
+### Description: Исключить Merge Requests, содержащие определенные метки или подстроки в названии или описании.
+### Details:
+Реализовать функцию, которая проверяет наличие определенных меток или подстрок в названии или описании Merge Requests и исключает их из списка.
+
+## 4. Интеграция с LLM для очистки данных Merge Requests [pending]
+### Dependencies: 6.4
+### Description: Использовать большие языковые модели для очистки и нормализации данных Merge Requests.
+### Details:
+Реализовать интеграцию с LLM для обработки и очистки данных Merge Requests, включая удаление дубликатов, исправление ошибок и нормализацию формата данных.
+
+## 5. Реализация отображения прогресса обработки Merge Requests [pending]
+### Dependencies: 6.5
+### Description: Создать пользовательский интерфейс для отображения прогресса обработки Merge Requests.
+### Details:
+Реализовать UI-компонент, который отображает прогресс обработки Merge Requests, включая индикаторы загрузки и статус выполнения.
+
+## 6. Обработка ошибок при работе с Merge Requests [pending]
+### Dependencies: 6.1, 6.3, 6.4, 6.5, 6.6
+### Description: Реализовать механизмы обработки ошибок, возникающих при получении и обработке Merge Requests.
+### Details:
+Добавить обработку возможных ошибок, таких как сетевые сбои, ошибки аутентификации, ошибки API и другие исключительные ситуации, с соответствующими сообщениями для пользователя.
+
+## 7. Отображение обработанных Merge Requests в пользовательском интерфейсе [pending]
+### Dependencies: 6.6, 6.7
+### Description: Реализовать UI для отображения списка обработанных Merge Requests.
+### Details:
+Создать интерфейс, который отображает список обработанных Merge Requests с возможностью сортировки, фильтрации и просмотра деталей каждого запроса.
+
+## 8. Тестирование всех компонентов обработки Merge Requests [pending]
+### Dependencies: 6.1, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8
+### Description: Провести тестирование всех компонентов, связанных с обработкой Merge Requests.
+### Details:
+Разработать и выполнить тесты для каждого компонента, включая модульные тесты для функций и интеграционные тесты для взаимодействия между компонентами, чтобы обеспечить корректность и надежность системы.
+
