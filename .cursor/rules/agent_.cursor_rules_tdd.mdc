@@ -1,0 +1,290 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+# Test-Driven Development (TDD) Правила для Unit Тестов
+
+## Основные принципы TDD
+
+### Цикл "Red-Green-Refactor"
+
+1. **🔴 Red (Красный)**: Написать падающий unit тест, который описывает желаемую функциональность
+2. **🟢 Green (Зеленый)**: Написать минимальный код для прохождения теста
+3. **🔄 Refactor (Рефакторинг)**: Улучшить код, сохраняя все тесты зелеными
+
+## Правила для Unit тестов (Jest)
+
+### Структура unit тестов
+
+- **Используй паттерн AAA**: Arrange (Подготовка) → Act (Действие) → Assert (Проверка)
+- **Один тест = одна концепция**: Каждый unit тест должен проверять только одну функциональность
+- **Описательные имена**: Имена тестов должны четко описывать что проверяется
+
+```typescript
+// ✅ Хорошо - unit тест с Jest
+describe('Dictionary', () => {
+    let dictionary: Dictionary<string>;
+
+    beforeEach(() => {
+        // Arrange - подготовка для каждого теста
+        dictionary = new Dictionary<string>();
+    });
+
+    test('should return correct size after adding item', () => {
+        // Act - действие
+        dictionary.put('key1', 'value1');
+
+        // Assert - проверка
+        expect(dictionary.size()).toBe(1);
+    });
+
+    test('should throw error when adding duplicate key', () => {
+        // Arrange
+        dictionary.put('key1', 'value1');
+
+        // Act & Assert
+        expect(() => dictionary.put('key1', 'value2'))
+            .toThrow('Key already exists');
+    });
+});
+
+// ❌ Плохо
+test('dictionary test', () => {
+    // Неясно что проверяется
+});
+
+### Написание тестов перед кодом
+
+- **Сначала тест**: Всегда начинай с написания unit теста для новой функции/класса
+- **Минимальная реализация**: Пиши только тот код, который нужен для прохождения теста
+- **Не предугадывай**: Не добавляй функциональность "на будущее"
+
+```typescript
+// 1. RED - Сначала пишем падающий тест
+describe('CheckFailsAnalyzer', () => {
+    test('should parse XML report correctly', () => {
+        const analyzer = new CheckFailsAnalyzer('./reports');
+        const result = analyzer.parseJunitXml('junit.xml');
+
+        expect(result.failures).toHaveLength(2);
+        expect(result.tests).toHaveLength(10);
+    });
+});
+
+// 2. GREEN - Потом минимальная реализация
+export class CheckFailsAnalyzer {
+    constructor(private reportsPath: string) {}
+
+    parseJunitXml(filename: string) {
+        // Минимальная реализация для прохождения теста
+        return { failures: [], tests: [] };
+    }
+}
+
+// 3. REFACTOR - Улучшаем код
+```
+
+### Организация unit тестовых файлов
+
+- **Соответствие структуре**: Тестовые файлы должны отражать структуру основного кодa
+- **Именование**: Используй суффиксы `.spec.ts` или `.test.ts`
+- **Группировка**: Используй `describe` блоки для группировки связанных тестов
+
+```typescript
+describe('StringHelper', () => {
+    describe('capitalize', () => {
+        test('should capitalize first letter', () => {
+            expect(StringHelper.capitalize('hello')).toBe('Hello');
+        });
+
+        test('should handle empty string', () => {
+            expect(StringHelper.capitalize('')).toBe('');
+        });
+    });
+
+    describe('slugify', () => {
+        test('should convert text to slug', () => {
+            expect(StringHelper.slugify('Hello World')).toBe('hello-world');
+        });
+    });
+});
+```
+
+### Мокирование и изоляция
+
+- **Изолированные unit тесты**: Каждый тест должен быть независимым
+- **Мокирование зависимостей**: Используй Jest mocks для внешних зависимостей
+- **Чистое состояние**: Используй `beforeEach`/`afterEach` для сброса состояния
+
+```typescript
+// ✅ Мокирование внешних зависимостей
+import { GitLabAPI } from '../gitlab-api';
+import { CheckFailsAnalyzer } from '../check-fails-analyzer';
+
+// Мокируем GitLab API
+jest.mock('../gitlab-api');
+const mockGitLabAPI = GitLabAPI as jest.MockedClass<typeof GitLabAPI>;
+
+describe('CheckFailsAnalyzer', () => {
+    let analyzer: CheckFailsAnalyzer;
+    let mockGitlab: jest.Mocked<GitLabAPI>;
+
+    beforeEach(() => {
+        // Сброс моков перед каждым тестом
+        jest.clearAllMocks();
+
+        mockGitlab = new mockGitLabAPI() as jest.Mocked<GitLabAPI>;
+        analyzer = new CheckFailsAnalyzer(mockGitlab);
+    });
+
+    test('should fetch historical failures from GitLab', async () => {
+        // Arrange
+        mockGitlab.getPipelines.mockResolvedValue([
+            { id: 1, status: 'failed' },
+            { id: 2, status: 'success' }
+        ]);
+
+        // Act
+        const result = await analyzer.getHistoricalFailures();
+
+        // Assert
+        expect(mockGitlab.getPipelines).toHaveBeenCalledWith('master', 15);
+        expect(result).toHaveLength(1);
+    });
+});
+```
+
+### Тестирование ошибок и краевых случаев
+
+- **Негативные сценарии**: Обязательно тестируй некорректные входные данные
+- **Граничные значения**: Проверяй поведение на границах
+- **Обработка ошибок**: Тестируй как функция реагирует на ошибки
+
+```typescript
+describe('FileParser', () => {
+    test('should handle non-existent file', () => {
+        expect(() => FileParser.parse('non-existent.xml'))
+            .toThrow('File not found');
+    });
+
+    test('should handle invalid XML format', () => {
+        const invalidXml = '<invalid><unclosed>';
+        expect(() => FileParser.parseXml(invalidXml))
+            .toThrow('Invalid XML format');
+    });
+
+    test('should handle empty file', () => {
+        const result = FileParser.parse('empty.xml');
+        expect(result.tests).toHaveLength(0);
+        expect(result.failures).toHaveLength(0);
+    });
+});
+```
+
+### Jest специфичные практики
+
+- **Используй правильные матчеры**: Выбирай наиболее подходящие expect матчеры
+- **Асинхронные тесты**: Правильно обрабатывай Promise и async/await
+- **Тайм-ауты**: Устанавливай разумные тайм-ауты для тестов
+
+```typescript
+describe('AsyncOperations', () => {
+    test('should resolve with correct data', async () => {
+        // ✅ Используй async/await
+        const result = await fetchData();
+        expect(result).toEqual({ status: 'success' });
+    });
+
+    test('should reject on network error', async () => {
+        // ✅ Тестирование rejected promises
+        await expect(fetchData('invalid-url'))
+            .rejects
+            .toThrow('Network error');
+    });
+
+    test('should complete within timeout', async () => {
+        // ✅ Установка тайм-аута
+        const result = await fetchData();
+        expect(result).toBeDefined();
+    }, 5000); // 5 секунд тайм-аут
+});
+```
+
+### Команды для тестов
+
+```bash
+# Запуск всех тестов (юнит и интеграционные)
+npm test
+
+# Запуск только юнит-тестов
+npm run test:unit
+
+# Запуск только интеграционных тестов
+npm run test:integration
+
+# Запуск конкретного тестового файла
+npm run test -- check-fails-analyzer.spec.ts
+
+# Запуск конкретного теста
+npm run test -- --testNamePattern="this is the name of the test"
+
+# Запуск с покрытием кода
+npm run test:coverage
+```
+
+### Правила именования тестов и таргетинг конфигов Jest
+
+- Unit-тесты:
+  - Файлы должны иметь одно из окончаний: `*.spec.ts` или `*.test.ts`
+  - Эти файлы подхватываются конфигом `jest.unit.config.js` (поле `testMatch: ['**/*.spec.ts', '**/*.test.ts']`)
+  - Папка с интеграционными тестами Docker исключена из поиска юнитов: `modulePathIgnorePatterns: ['<rootDir>/tests/docker/']`
+- Integration-тесты:
+  - Файлы должны иметь окончание: `*.integration.spec.ts`
+  - Эти файлы подхватываются конфигом `jest.integration.config.js` (поле `testMatch: ['**/*.integration.spec.ts']`)
+- Рекомендации по структуре директорий:
+  - Юнит-тесты располагать рядом с кодом (или в `tests/ai`, `tests/core`, и т.д.) и именовать по правилу выше
+  - Интеграционные тесты располагать в каталогах вида `tests/docker/`, `tests/<module>/*integration*.spec.ts`
+
+Примеры корректных имен:
+
+```text
+// Юнит-тесты
+src/ai/qwenClient.spec.ts
+src/core/fs/fileScanner.test.ts
+
+// Интеграционные тесты
+tests/docker/qwenClient-integration.spec.ts
+some/module/feature.integration.spec.ts
+```
+
+### Отладка тестов
+
+При написании и отладке одного теста, обязательно запускай только этот тест, чтобы не тратить время на запуск всех тестов.
+
+```bash
+# Отладка конкретного теста
+npm run test -- --testNamePattern="this is the name of the test"
+```
+
+При написании и отладке тестов из одного файла, обязательно запускай только тесты из этого файла, чтобы не тратить время на запуск всех тестов.
+
+```bash
+# Отладка тестов из одного файла
+npm run test -- tests/docker/docker.integration.spec.ts
+
+**Важное требование:**
+
+После завершения реализации любой задачи **всегда запускайте все юнит-тесты** (`npm run test:unit`), чтобы убедиться, что внесенные изменения не привели к регрессиям и ничего не сломалось. Это поможет поддерживать стабильность кодовой базы.
+
+## Контрольный список TDD для Unit тестов
+
+Перед коммитом убедись что:
+
+- [ ] Новый unit тест написан и падает без реализации (RED)
+- [ ] Минимальная реализация заставляет тест проходить (GREEN)
+- [ ] Проведен рефакторинг без поломки тестов (REFACTOR)
+- [ ] ОБЯЗАТЕЛЬНО убедиться что все тесты проходят, запустив `npm run test` и исправив если какой-то из них падает
+- [ ] Моки правильно настроены и изолированы
+- [ ] Тесты имеют описательные имена
+- [ ] Покрыты краевые случаи и ошибки
