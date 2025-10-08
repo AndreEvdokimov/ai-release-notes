@@ -6,6 +6,7 @@ export interface InitialSetupFormData {
   ollamaUrl: string;
   excludedLabels: string;
   excludedSubstrings: string;
+  selectedMilestoneId?: number;
 }
 
 export interface InitialSetupPageProps {
@@ -24,6 +25,7 @@ export function InitialSetupPage({
     ollamaUrl: 'http://localhost:11434',
     excludedLabels: '',
     excludedSubstrings: '',
+    selectedMilestoneId: undefined,
   });
 
   // Обновляем форму при получении initialData

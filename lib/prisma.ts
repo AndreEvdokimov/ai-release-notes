@@ -14,6 +14,7 @@ export interface ProjectSettingsData {
   ollamaUrl: string;
   excludedLabels?: string;
   excludedSubstrings?: string;
+  selectedMilestoneId?: number;
 }
 
 // Сервисные функции для работы с настройками проекта
@@ -24,8 +25,9 @@ export class ProjectSettingsService {
       update: {
         gitlabProjectId: data.gitlabProjectId,
         ollamaUrl: data.ollamaUrl,
-        excludedLabels: data.excludedLabels || '',
-        excludedSubstrings: data.excludedSubstrings || '',
+        excludedLabels: data.excludedLabels || "",
+        excludedSubstrings: data.excludedSubstrings || "",
+        selectedMilestoneId: data.selectedMilestoneId,
       },
       create: {
         id: 'main',
@@ -33,6 +35,7 @@ export class ProjectSettingsService {
         ollamaUrl: data.ollamaUrl,
         excludedLabels: data.excludedLabels || '',
         excludedSubstrings: data.excludedSubstrings || '',
+        selectedMilestoneId: data.selectedMilestoneId,
       },
     });
   }
@@ -56,6 +59,7 @@ export class ProjectSettingsService {
         ollamaUrl: data.ollamaUrl ?? existing.ollamaUrl,
         excludedLabels: data.excludedLabels ?? existing.excludedLabels,
         excludedSubstrings: data.excludedSubstrings ?? existing.excludedSubstrings,
+        selectedMilestoneId: data.selectedMilestoneId ?? existing.selectedMilestoneId,
       },
     });
   }

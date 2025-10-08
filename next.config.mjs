@@ -14,4 +14,19 @@ export default withBundleAnalyzer({
   },
   // Включаем standalone режим для Docker
   output: 'standalone',
+  webpack: (config, { isServer }) => {
+    // Игнорируем встроенные модули Node.js в клиентском коде
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        dns: false,
+        tls: false,
+        dgram: false,
+        http2: false,
+      };
+    }
+    return config;
+  },
 });

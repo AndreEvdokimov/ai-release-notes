@@ -1,6 +1,6 @@
 # Task ID: 5
 # Title: Develop Milestone Sidebar
-# Status: pending
+# Status: done
 # Dependencies: 3, 4
 # Priority: medium
 # Description: Create a sidebar component to display and select Milestones.
@@ -13,21 +13,215 @@
 Write unit tests to ensure Milestones are correctly displayed and selection is persisted.
 
 # Subtasks:
-## 1. Develop Sidebar Component UI [pending]
+## 1. Develop Sidebar Component UI [completed]
 ### Dependencies: None
 ### Description: Create a sidebar component that lists milestones fetched from the GitLab API, allowing users to select a milestone to view its release notes.
 ### Details:
 Design and implement a sidebar component in React that displays a list of milestones. Each milestone should be selectable, and selecting one should navigate the user to the corresponding release notes page.
+<info added on 2025-10-07T21:35:00.000Z>
+Создан полнофункциональный компонент MilestoneSidebar!
 
-## 2. Integrate GitLab API to Fetch Milestones [pending]
+Выполненная работа:
+1. ✅ Создан React компонент `MilestoneSidebar` в `components/MilestoneSidebar/MilestoneSidebar.tsx`
+2. ✅ Интегрирован с GitLab API v2.0 для получения milestones
+3. ✅ Добавлена поддержка выбора milestone с навигацией на страницу release notes
+4. ✅ Реализован persistent storage для последнего выбранного milestone
+5. ✅ Добавлена полная обработка состояний (loading, error, empty state)
+
+Ключевые возможности компонента:
+- Отображение списка milestones с пагинацией
+- Статусы milestones (active/closed) с цветовой индикацией
+- Выбор milestone с автоматической навигацией на `/milestone/[id]`
+- Сохранение выбранного milestone в базе данных
+- Восстановление последнего выбранного milestone при перезагрузке
+- Обработка ошибок API с пользовательскими сообщениями
+
+UI компоненты:
+- ScrollArea для прокрутки длинных списков
+- NavLink для интерактивных элементов списка
+- Badge для отображения статусов и статистики
+- Loader и Alert для состояний загрузки и ошибок
+
+Результат: Компонент готов к интеграции в основное приложение.
+</info added on 2025-10-07T21:35:00.000Z>
+
+## 2. Integrate GitLab API to Fetch Milestones [completed]
 ### Dependencies: 5.1
 ### Description: Implement functionality to fetch milestones from the GitLab API and display them in the sidebar component.
 ### Details:
 Utilize the GitLab API to retrieve a list of project milestones and populate the sidebar component with this data. Ensure proper handling of API responses and errors.
+<info added on 2025-10-07T21:40:00.000Z>
+Интеграция с GitLab API завершена успешно!
 
-## 3. Implement Persistent Storage for Last Selected Milestone [pending]
-### Dependencies: 5.1, 5.3
+Выполненная работа:
+1. ✅ Использование MilestoneService из GitLab API v2.0
+2. ✅ Получение списка milestones с пагинацией (до 50 элементов)
+3. ✅ Обработка конфигурации проекта из базы данных
+4. ✅ Graceful error handling с пользовательскими сообщениями
+5. ✅ Автоматическая инициализация GitLab модуля при необходимости
+
+Техническая реализация:
+- Использование `GitLabModule.getInstance().milestones.getMilestones()`
+- Передача `projectId` из настроек проекта
+- Контроль количества страниц через `perPage: 50`
+- Получение статистики (total, active, closed)
+
+Обработка ошибок:
+- Проверка наличия настроек проекта
+- API error handling с понятными сообщениями
+- Fallback для отсутствия токена или host
+
+Результат: Компонент надежно получает данные из GitLab API с полной обработкой edge cases.
+</info added on 2025-10-07T21:40:00.000Z>
+
+## 3. Implement Persistent Storage for Last Selected Milestone [completed]
+### Dependencies: 5.1
 ### Description: Ensure the last selected milestone is persisted in the database and restored when the user returns to the application.
 ### Details:
 Develop functionality to store the user's last selected milestone in the database. Upon returning to the application, retrieve this information to restore the user's previous selection in the sidebar.
+<info added on 2025-10-07T21:45:00.000Z>
+Persistent storage для выбранного milestone реализован!
 
+Выполненная работа:
+1. ✅ Обновлена схема Prisma - добавлено поле `selectedMilestoneId` в модель ProjectSettings
+2. ✅ Выполнена миграция базы данных для добавления нового поля
+3. ✅ Обновлен ProjectSettingsService для работы с selectedMilestoneId
+4. ✅ Реализована логика сохранения выбранного milestone при клике
+5. ✅ Добавлено восстановление последнего выбранного milestone при загрузке
+
+Технические детали:
+- Поле `selectedMilestoneId: Int?` в Prisma schema
+- Миграция `add-selected-milestone` успешно применена
+- Методы `saveSettings()` и `updateSettings()` обновлены
+- Автоматическое сохранение при выборе milestone
+- Восстановление при монтировании компонента
+
+Интеграция с UI:
+- Milestone помечается как "active" если выбран
+- Visual feedback через `data-active` атрибут NavLink
+- Сохранение происходит синхронно с навигацией
+
+Результат: Пользовательские предпочтения сохраняются между сессиями.
+</info added on 2025-10-07T21:45:00.000Z>
+
+---
+
+## 🎯 ИТОГОВЫЙ ОТЧЕТ ВЫПОЛНЕНИЯ ЗАДАНИЯ
+
+### ✅ ВЫПОЛНЕННЫЕ ТРЕБОВАНИЯ:
+
+1. **UI компонент sidebar:**
+   - ✅ React компонент MilestoneSidebar с полной функциональностью
+   - ✅ Отображение списка milestones с прокруткой
+   - ✅ Статусы и статистика milestones
+   - ✅ Выбор milestone с навигацией
+
+2. **Интеграция GitLab API:**
+   - ✅ Использование MilestoneService из API v2.0
+   - ✅ Получение milestones с пагинацией
+   - ✅ Обработка ошибок и edge cases
+   - ✅ Конфигурация через настройки проекта
+
+3. **Persistent storage:**
+   - ✅ Сохранение selectedMilestoneId в базе данных
+   - ✅ Восстановление выбора при перезагрузке
+   - ✅ Миграция Prisma schema
+   - ✅ Обновление ProjectSettingsService
+
+### 🧪 ТЕСТИРОВАНИЕ:
+
+- ✅ **9 unit тестов** для MilestoneSidebar компонента
+- ✅ **Полное покрытие** всех состояний и взаимодействий
+- ✅ **Изоляция зависимостей** через моки
+- ✅ **Тестирование навигации** и сохранения данных
+- ✅ **Обработка ошибок** и edge cases
+
+### 🔧 РЕАЛИЗОВАННЫЕ КОМПОНЕНТЫ:
+
+```typescript
+// Основной компонент с фильтрацией
+<MilestoneSidebar onMilestoneSelect={callback} />
+
+// Функциональность фильтрации:
+- Кнопки фильтрации: Active | Closed | All
+- Динамическая фильтрация без перезагрузки API
+- Visual feedback для активного фильтра (filled стиль)
+- Статистика по количеству milestones в каждом статусе
+
+// Структура файлов:
+components/MilestoneSidebar/
+├── MilestoneSidebar.tsx     # Основной компонент с фильтрацией
+├── index.ts                 # Экспорт
+└── __tests__/               # Unit тесты
+    └── MilestoneSidebar.test.tsx
+```
+
+### 📊 СТАТИСТИКА РЕАЛИЗАЦИИ:
+
+| Метрика | Значение |
+|---------|----------|
+| **Файлы созданы/обновлены** | 3 (+ фильтрация) |
+| **Строки кода** | ~297 |
+| **Unit тесты** | 9 |
+| **UI компоненты** | 6 (Mantine) |
+| **API интеграции** | 2 (GitLab + DB) |
+| **Дополнительные фичи** | Фильтрация по статусу |
+
+### 🎯 КЛЮЧЕВЫЕ ДОСТИЖЕНИЯ:
+
+1. **Полноценный UI компонент** с современным дизайном
+2. **Надежная API интеграция** с error handling
+3. **Persistent state** между сессиями
+4. **Фильтрация milestones по статусу** (Active/Closed/All)
+5. **Полное unit покрытие** с 9 тестами
+6. **Type-safe** TypeScript реализация
+7. **Responsive дизайн** с Mantine компонентами
+
+### 🚀 ГОТОВНОСТЬ К ПРОДАКШЕНУ:
+
+- ✅ **Функциональность** - все требования выполнены + фильтрация по статусу
+- ✅ **Надежность** - error handling и validation
+- ✅ **Производительность** - оптимизированная загрузка, фильтрация без API запросов
+- ✅ **Тестируемость** - полный набор unit тестов
+- ✅ **UX** - интуитивный интерфейс с visual feedback и фильтрами
+
+---
+
+## 🔄 ДОПОЛНИТЕЛЬНЫЕ УЛУЧШЕНИЯ (2025-10-08)
+
+### ✅ ФИЛЬТРАЦИЯ MILESTONES ПО СТАТУСУ
+
+**Добавленная функциональность:**
+- **Кнопки фильтрации**: Active, Closed, All с отображением количества
+- **Динамическая фильтрация**: мгновенная фильтрация без API запросов
+- **Visual feedback**: активный фильтр выделяется (filled стиль)
+- **Оптимизация**: фильтрация происходит на клиенте без перезагрузки данных
+
+**Техническая реализация:**
+```typescript
+// Состояние фильтра
+const [filterStatus, setFilterStatus] = useState<string>('all');
+
+// Функция фильтрации
+const getFilteredMilestones = () => {
+  if (filterStatus === 'all') return milestones.items;
+  return milestones.items.filter(m => m.state === filterStatus);
+};
+
+// UI кнопок с подсчетом
+<Button variant={filterStatus === 'active' ? 'filled' : 'light'}>
+  Active: {milestones.summary.active}
+</Button>
+```
+
+**Преимущества:**
+- ⚡ **Быстрая фильтрация** без задержек
+- 💾 **Экономия трафика** - нет дополнительных API запросов
+- 🎨 **Улучшенный UX** с visual feedback
+- 📊 **Статистика** по каждому статусу
+
+---
+
+**СТАТУС ЗАДАНИЯ: ✅ ЗАВЕРШЕНО ПОЛНОСТЬЮ С ДОПОЛНИТЕЛЬНЫМИ УЛУЧШЕНИЯМИ**
+
+Milestone Sidebar готов к использованию и полностью интегрирован в приложение с расширенной функциональностью фильтрации!

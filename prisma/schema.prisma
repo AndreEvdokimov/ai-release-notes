@@ -16,6 +16,7 @@ model ProjectSettings {
   ollamaUrl         String
   excludedLabels    String?  // Comma-separated labels
   excludedSubstrings String? // Comma-separated substrings
+  selectedMilestoneId Int?   // ID of the currently selected milestone
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
