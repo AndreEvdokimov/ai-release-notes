@@ -16,6 +16,14 @@ model ProjectSettings {
   ollamaUrl         String
   excludedLabels    String?  // Comma-separated labels
   excludedSubstrings String? // Comma-separated substrings
+  excludedAuthors   String?  // Comma-separated usernames
+  excludedAssignees String?  // Comma-separated usernames
+  excludedReviewers String?  // Comma-separated usernames
+  createdAfter      String?  // ISO date string
+  createdBefore     String?  // ISO date string
+  updatedAfter      String?  // ISO date string
+  updatedBefore     String?  // ISO date string
+  caseSensitive     Boolean? @default(false) // Case sensitivity for filters
   selectedMilestoneId Int?   // ID of the currently selected milestone
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt

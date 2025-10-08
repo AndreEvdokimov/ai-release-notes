@@ -17,7 +17,8 @@ describe('MilestoneService', () => {
             gitlab: {
                 ProjectMilestones: {
                     all: jest.fn(),
-                    show: jest.fn()
+                    show: jest.fn(),
+                    mergeRequests: jest.fn()
                 }
             }
         } as any;
@@ -90,6 +91,49 @@ describe('MilestoneService', () => {
             const result = await service.getMilestone('123', 999);
 
             expect(result).toBeNull();
+        });
+    });
+
+    describe('getMergeRequestsForMilestone', () => {
+        const mockMergeRequests = [
+            { id: 1, title: 'Feature A', state: 'opened' },
+            { id: 2, title: 'Bug fix', state: 'merged' },
+            { id: 3, title: 'Hotfix', state: 'closed' }
+        ];
+
+        beforeEach(() => {
+            mockClient.execute.mockResolvedValue(mockMergeRequests);
+        });
+
+        it('should fetch merge requests for milestone successfully', async () => {
+            const result = await service.getMergeRequestsForMilestone('123', 1);
+
+            expect(result).toEqual(mockMergeRequests);
+            expect(mockClient.execute).toHaveBeenCalledWith(
+                expect.any(Function),
+                'fetch MRs for milestone 1'
+            );
+        });
+
+        it('should validate projectId', async () => {
+            await expect(service.getMergeRequestsForMilestone('', 1))
+                .rejects.toThrow('projectId is required');
+        });
+
+        it('should call ProjectMilestones.mergeRequests with correct parameters', async () => {
+            await service.getMergeRequestsForMilestone('123', 5);
+
+            expect(mockClient.execute).toHaveBeenCalledWith(
+                expect.any(Function),
+                'fetch MRs for milestone 5'
+            );
+
+            // Verify the function passed to execute calls mergeRequests
+            const executeCall = mockClient.execute.mock.calls[0][0];
+            executeCall();
+
+            expect(mockClient.gitlab.ProjectMilestones.mergeRequests)
+                .toHaveBeenCalledWith('123', 5);
         });
     });
 });

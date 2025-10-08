@@ -85,6 +85,20 @@ export interface FilterSettings {
     excludedLabels?: string[];
     /** Исключенные подстроки */
     excludedSubstrings?: string[];
+    /** Исключенные авторы (username) */
+    excludedAuthors?: string[];
+    /** Исключенные assignee (username) */
+    excludedAssignees?: string[];
+    /** Исключенные reviewer (username) */
+    excludedReviewers?: string[];
+    /** Минимальная дата создания (ISO string) */
+    createdAfter?: string;
+    /** Максимальная дата создания (ISO string) */
+    createdBefore?: string;
+    /** Минимальная дата обновления (ISO string) */
+    updatedAfter?: string;
+    /** Максимальная дата обновления (ISO string) */
+    updatedBefore?: string;
     /** Учитывать регистр */
     caseSensitive?: boolean;
 }

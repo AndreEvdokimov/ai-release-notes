@@ -1,6 +1,6 @@
 import { Types } from '@gitbeaker/node';
 import { GitLabClient } from '../client/GitLabClient';
-import { MilestoneQuery, MilestoneResult, Milestone } from '../types';
+import { MilestoneQuery, MilestoneResult, Milestone, MergeRequest } from '../types';
 import { QueryValidator } from '../utils/validator';
 
 /**
@@ -54,6 +54,21 @@ export class MilestoneService {
             }
             throw error;
         }
+    }
+
+    /**
+     * Get merge requests for a specific milestone
+     */
+    async getMergeRequestsForMilestone(
+        projectId: string | number,
+        milestoneId: number
+    ): Promise<MergeRequest[]> {
+        QueryValidator.validateProjectId(projectId);
+
+        return await this.client.execute<MergeRequest[]>(
+            () => this.client.gitlab.ProjectMilestones.mergeRequests(projectId, milestoneId),
+            `fetch MRs for milestone ${milestoneId}`
+        );
     }
 
     /**
