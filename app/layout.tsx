@@ -2,6 +2,7 @@ import '@mantine/core/styles.css';
 
 import React from 'react';
 import { ColorSchemeScript, mantineHtmlProps, MantineProvider } from '@mantine/core';
+import { QueryProvider } from '../components/QueryProvider';
 import { FirstLaunchChecker } from '../components/FirstLaunchChecker';
 import { theme } from '../theme';
 
@@ -22,9 +23,11 @@ export default function RootLayout({ children }: { children: any }) {
         />
       </head>
       <body>
-        <MantineProvider theme={theme}>
-          <FirstLaunchChecker>{children}</FirstLaunchChecker>
-        </MantineProvider>
+        <QueryProvider>
+          <MantineProvider theme={theme}>
+            <FirstLaunchChecker>{children}</FirstLaunchChecker>
+          </MantineProvider>
+        </QueryProvider>
       </body>
     </html>
   );

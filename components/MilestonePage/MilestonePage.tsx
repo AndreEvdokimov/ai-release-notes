@@ -1,19 +1,22 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
     Box, Title, Text, Card, Loader, Alert, Button, Group, Badge,
     Checkbox, Stack, Progress, Collapse, Accordion, ScrollArea,
-    ActionIcon, Tooltip
+    ActionIcon, Tooltip, TextInput, Select, MultiSelect
 } from '@mantine/core';
 import {
     IconFlag, IconAlertCircle, IconRobot, IconCheck, IconX,
     IconRefresh, IconChevronDown, IconChevronRight, IconCode,
     IconUser, IconBug, IconSparkles, IconFileText
 } from '@tabler/icons-react';
+import { useRouter } from 'next/navigation';
 
 interface MergeRequest {
     id: number;
+    iid: number;
     title: string;
     description?: string;
     state: string;
@@ -21,6 +24,7 @@ interface MergeRequest {
     labels?: string[];
     created_at: string;
     updated_at: string;
+    web_url: string;
 }
 
 interface ProcessedMR {
@@ -46,38 +50,88 @@ interface MilestonePageProps {
 }
 
 export function MilestonePage({ milestoneId }: MilestonePageProps) {
-    const [mergeRequests, setMergeRequests] = useState<MergeRequest[]>([]);
+    const router = useRouter();
     const [selectedMRs, setSelectedMRs] = useState<Set<number>>(new Set());
     const [processedResults, setProcessedResults] = useState<ProcessedMR[]>([]);
     const [releaseNotes, setReleaseNotes] = useState<ReleaseNotes | null>(null);
-    const [loading, setLoading] = useState(false);
     const [processing, setProcessing] = useState(false);
-    const [error, setError] = useState<string | null>(null);
     const [progress, setProgress] = useState(0);
+    const [processError, setProcessError] = useState<string | null>(null);
 
-    // Load merge requests on mount
+    // Filter states
+    const [searchText, setSearchText] = useState('');
+    const [statusFilter, setStatusFilter] = useState<string | null>(null);
+    const [labelFilters, setLabelFilters] = useState<string[]>([]);
+
+    // Clear selections when milestone changes
     useEffect(() => {
-        loadMergeRequests();
+        setSelectedMRs(new Set());
+        setProcessedResults([]);
+        setReleaseNotes(null);
     }, [milestoneId]);
 
-    const loadMergeRequests = async () => {
-        try {
-            setLoading(true);
-            setError(null);
-
+    // Load merge requests with React Query caching
+    const {
+        data: mergeRequests = [],
+        isLoading,
+        error,
+        refetch,
+        isRefetching
+    } = useQuery({
+        queryKey: ['milestone', milestoneId, 'mergeRequests'],
+        queryFn: async () => {
             const response = await fetch(`/api/milestone/${milestoneId}/mergeRequests`);
             if (!response.ok) {
                 throw new Error('Failed to load merge requests');
             }
-
             const data = await response.json();
-            setMergeRequests(data.items || []);
-        } catch (err) {
-            console.error('Error loading merge requests:', err);
-            setError(err instanceof Error ? err.message : 'Failed to load merge requests');
-        } finally {
-            setLoading(false);
-        }
+            return data.items || [];
+        },
+        staleTime: 5 * 60 * 1000, // 5 minutes
+        gcTime: 10 * 60 * 1000, // 10 minutes
+        retry: 1,
+        refetchOnWindowFocus: false,
+    });
+
+    // Filter merge requests based on current filters
+    const getFilteredMRs = () => {
+        return mergeRequests.filter((mr: any) => {
+            // Text search filter
+            if (searchText) {
+                const searchLower = searchText.toLowerCase();
+                const matchesTitle = mr.title?.toLowerCase().includes(searchLower);
+                const matchesDescription = mr.description?.toLowerCase().includes(searchLower);
+                if (!matchesTitle && !matchesDescription) return false;
+            }
+
+            // Status filter
+            if (statusFilter && mr.state !== statusFilter) {
+                return false;
+            }
+
+            // Label filters
+            if (labelFilters.length > 0) {
+                const hasMatchingLabel = labelFilters.some(filterLabel =>
+                    mr.labels?.includes(filterLabel)
+                );
+                if (!hasMatchingLabel) return false;
+            }
+
+            return true;
+        });
+    };
+
+    // Get unique labels from all MRs for filter dropdown
+    const getUniqueLabels = (): string[] => {
+        const allLabels = mergeRequests.flatMap((mr: any) => mr.labels || []);
+        return Array.from(new Set(allLabels as string[])).sort();
+    };
+
+    // Clear all filters
+    const clearFilters = () => {
+        setSearchText('');
+        setStatusFilter(null);
+        setLabelFilters([]);
     };
 
     const processSelectedMRs = async () => {
@@ -85,7 +139,7 @@ export function MilestonePage({ milestoneId }: MilestonePageProps) {
 
         try {
             setProcessing(true);
-            setError(null);
+            setProcessError(null);
             setProgress(0);
 
             const response = await fetch(`/api/milestone/${milestoneId}/process`, {
@@ -112,7 +166,7 @@ export function MilestonePage({ milestoneId }: MilestonePageProps) {
 
         } catch (err) {
             console.error('Error processing merge requests:', err);
-            setError(err instanceof Error ? err.message : 'Failed to process merge requests');
+            setProcessError(err instanceof Error ? err.message : 'Failed to process merge requests');
         } finally {
             setProcessing(false);
             setProgress(100);
@@ -130,7 +184,7 @@ export function MilestonePage({ milestoneId }: MilestonePageProps) {
     };
 
     const selectAllMRs = () => {
-        setSelectedMRs(new Set(mergeRequests.map(mr => mr.id)));
+        setSelectedMRs(new Set(getFilteredMRs().map((mr: any) => mr.id)));
     };
 
     const clearSelection = () => {
@@ -157,7 +211,7 @@ export function MilestonePage({ milestoneId }: MilestonePageProps) {
         }
     };
 
-    if (loading) {
+    if (isLoading) {
         return (
             <Box p="xl" style={{ textAlign: 'center' }}>
                 <Loader size="xl" />
@@ -170,7 +224,7 @@ export function MilestonePage({ milestoneId }: MilestonePageProps) {
         return (
             <Box p="xl">
                 <Alert icon={<IconAlertCircle size={16} />} title="Error" color="red">
-                    {error}
+                    {error.message || 'Failed to load merge requests'}
                 </Alert>
             </Box>
         );
@@ -208,7 +262,11 @@ export function MilestonePage({ milestoneId }: MilestonePageProps) {
                         >
                             Process Selected ({selectedMRs.size})
                         </Button>
-                        <ActionIcon variant="light" onClick={loadMergeRequests}>
+                        <ActionIcon
+                            variant="light"
+                            onClick={() => refetch()}
+                            loading={isRefetching}
+                        >
                             <IconRefresh size={16} />
                         </ActionIcon>
                     </Group>
@@ -223,9 +281,75 @@ export function MilestonePage({ milestoneId }: MilestonePageProps) {
                     </Box>
                 )}
 
-                <ScrollArea h={700}>
+                {/* Filters */}
+                <Card withBorder mb="md">
+                    <Card.Section withBorder inheritPadding py="sm">
+                        <Group justify="space-between" align="center">
+                            <Title order={4}>Фильтры Merge Requests</Title>
+                            <Button
+                                variant="light"
+                                size="xs"
+                                onClick={clearFilters}
+                                disabled={!searchText && !statusFilter && labelFilters.length === 0}
+                            >
+                                Очистить фильтры
+                            </Button>
+                        </Group>
+                    </Card.Section>
+                    <Card.Section inheritPadding py="md">
+                        <Stack gap="md">
+                            <TextInput
+                                placeholder="Поиск по названию или описанию..."
+                                value={searchText}
+                                onChange={(event) => setSearchText(event.currentTarget.value)}
+                                leftSection={<IconCode size={16} />}
+                            />
+
+                            <Group grow>
+                                <Select
+                                    placeholder="Статус"
+                                    value={statusFilter}
+                                    onChange={setStatusFilter}
+                                    data={[
+                                        { value: 'opened', label: 'Открытые' },
+                                        { value: 'closed', label: 'Закрытые' },
+                                        { value: 'merged', label: 'Слитые' },
+                                    ]}
+                                    clearable
+                                />
+
+                                <MultiSelect
+                                    placeholder="Лейблы"
+                                    value={labelFilters}
+                                    onChange={setLabelFilters}
+                                    data={getUniqueLabels().map(label => ({ value: label, label }))}
+                                    searchable
+                                    clearable
+                                />
+                            </Group>
+
+                            <Group justify="space-between">
+                                <Text size="sm" c="dimmed">
+                                    Показано: {getFilteredMRs().length} из {mergeRequests.length} MR
+                                </Text>
+                                {labelFilters.length > 0 && (
+                                    <Group gap="xs">
+                                        <Text size="sm">Активные лейблы:</Text>
+                                        {labelFilters.map(label => (
+                                            <Badge key={label} size="sm" variant="light">
+                                                {label}
+                                            </Badge>
+                                        ))}
+                                    </Group>
+                                )}
+                            </Group>
+                        </Stack>
+                    </Card.Section>
+                </Card>
+
+                <ScrollArea h={500}>
                     <Stack gap="xs">
-                        {mergeRequests.map((mr) => (
+                        {getFilteredMRs().map((mr: any) => (
                             <Card key={mr.id} withBorder p="sm">
                                 <Group justify="space-between" align="flex-start">
                                     <Box style={{ flex: 1 }}>
@@ -235,11 +359,19 @@ export function MilestonePage({ milestoneId }: MilestonePageProps) {
                                                 onChange={() => toggleMRSelection(mr.id)}
                                             />
                                             <Text fw={500} lineClamp={1}>
-                                                {mr.title}
+                                            [{mr.iid}] {mr.title}
                                             </Text>
                                             <Badge size="sm" variant="light">
                                                 {mr.state}
                                             </Badge>
+                                            <Button size="xs" variant="light" color="green"
+                                            onClick={()=> router.push(`/mergerequest/${mr.iid}`)}
+>                                                Description
+                                            </Button>
+                                            <Button size="xs" variant="light" color="green"
+                                            onClick={()=> window.open(mr.web_url, '_blank')}
+>                                                Open in service
+                                            </Button>
                                         </Group>
 
                                         {mr.description && (
@@ -254,7 +386,7 @@ export function MilestonePage({ milestoneId }: MilestonePageProps) {
                                             </Text>
                                             {mr.labels && mr.labels.length > 0 && (
                                                 <Group gap={4}>
-                                                    {mr.labels.slice(0, 3).map((label) => (
+                                                    {mr.labels.slice(0, 3).map((label: string) => (
                                                         <Badge key={label} size="xs" variant="dot">
                                                             {label}
                                                         </Badge>
@@ -269,6 +401,13 @@ export function MilestonePage({ milestoneId }: MilestonePageProps) {
                     </Stack>
                 </ScrollArea>
             </Card>
+
+            {/* Processing Error */}
+            {processError && (
+                <Alert icon={<IconAlertCircle size={16} />} title="Processing Error" color="red" mb="lg">
+                    {processError}
+                </Alert>
+            )}
 
             {/* Processed Results Section */}
             {processedResults.length > 0 && (

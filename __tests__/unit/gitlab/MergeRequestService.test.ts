@@ -88,4 +88,56 @@ describe('MergeRequestService', () => {
             })).rejects.toThrow('perPage must be between 1 and 100');
         });
     });
+
+    describe('getMergeRequest', () => {
+        const mockMR = {
+            id: 42,
+            title: 'Test MR',
+            description: 'Test description',
+            state: 'opened',
+            author: { username: 'testuser' },
+            labels: ['test'],
+            created_at: '2024-01-01T00:00:00Z',
+            updated_at: '2024-01-01T00:00:00Z'
+        };
+
+        beforeEach(() => {
+            // Add show method to mock
+            (mockClient.gitlab.MergeRequests as any).show = jest.fn();
+        });
+
+        it('should fetch single merge request successfully', async () => {
+            mockClient.execute.mockResolvedValue(mockMR);
+
+            const result = await service.getMergeRequest('123', 42);
+
+            expect(result).toEqual(mockMR);
+            expect(mockClient.execute).toHaveBeenCalledWith(
+                expect.any(Function),
+                'fetch MR 42'
+            );
+        });
+
+        it('should validate projectId', async () => {
+            await expect(service.getMergeRequest('', 42))
+                .rejects.toThrow('projectId is required');
+        });
+
+        it('should return null for 404 errors', async () => {
+            const error = new Error('404 Project Not Found');
+            mockClient.execute.mockRejectedValue(error);
+
+            const result = await service.getMergeRequest('123', 42);
+
+            expect(result).toBeNull();
+        });
+
+        it('should throw other errors', async () => {
+            const error = new Error('500 Internal Server Error');
+            mockClient.execute.mockRejectedValue(error);
+
+            await expect(service.getMergeRequest('123', 42))
+                .rejects.toThrow(error);
+        });
+    });
 });

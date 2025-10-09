@@ -10,6 +10,29 @@ export class MergeRequestService {
     constructor(private readonly client: GitLabClient) {}
 
     /**
+     * Get a single merge request by ID
+     */
+    async getMergeRequest(
+        projectId: string | number,
+        mergeRequestId: number
+    ): Promise<MergeRequest | null> {
+        QueryValidator.validateProjectId(projectId);
+
+        try {
+            return await this.client.execute<MergeRequest>(
+                () => this.client.gitlab.MergeRequests.show(projectId, mergeRequestId),
+                `fetch MR ${mergeRequestId}`
+            );
+        } catch (error) {
+            // Return null for not found errors
+            if (error instanceof Error && error.message.includes('404')) {
+                return null;
+            }
+            throw error;
+        }
+    }
+
+    /**
      * Get merge requests with optional filtering
      */
     async getMergeRequests(
