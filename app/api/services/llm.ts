@@ -21,7 +21,7 @@ export class LLMService {
         category: 'feature' | 'bugfix' | 'refactor' | 'documentation' | 'other';
     }> {
         const prompt = this.buildCleaningPrompt(mr);
-        const response = await this.callOllama(prompt);
+        const response = await this.callLLM(prompt);
 
         return this.parseCleaningResponse(mr, response);
     }
@@ -37,7 +37,7 @@ export class LLMService {
         contributors: string[];
     }> {
         const prompt = this.buildReleaseNotesPrompt(mrs);
-        const response = await this.callOllama(prompt);
+        const response = await this.callLLM(prompt);
 
         return this.parseReleaseNotesResponse(response);
     }
@@ -51,7 +51,7 @@ export class LLMService {
         internalNotes: string[];
     }> {
         const prompt = this.buildTechnicalExtractionPrompt(mr);
-        const response = await this.callOllama(prompt);
+        const response = await this.callLLM(prompt);
 
         return this.parseTechnicalExtractionResponse(response);
     }
@@ -59,104 +59,133 @@ export class LLMService {
     private buildCleaningPrompt(mr: MergeRequest): string {
         return `You are an expert software engineer analyzing a GitLab merge request for release notes generation.
 
+IMPORTANT: Respond in RUSSIAN language only.
+
 MERGE REQUEST DETAILS:
-Title: ${mr.title || 'No title'}
-Description: ${mr.description || 'No description'}
-Labels: ${mr.labels?.join(', ') || 'No labels'}
-Author: ${mr.author?.username || 'Unknown'}
-State: ${mr.state || 'Unknown'}
+Iid: ${mr.iid || 'ID отсутствует'}
+Title: ${mr.title || 'Заголовок отсутствует'}
+Description: ${mr.description || 'Описание отсутствует'}
+Labels: ${mr.labels?.join(', ') || 'Метки отсутствуют'}
+Author: ${mr.author?.username || 'Автор неизвестен'}
+State: ${mr.state || 'Статус неизвестен'}
 
-TASK: Clean and normalize this merge request data for release notes:
+ЗАДАЧА: Очистить и нормализовать данные merge request для release notes:
 
-1. **Summary**: Create a concise, user-friendly summary (1-2 sentences)
-2. **Technical Details**: Identify technical terms, code references, and internal notes that should be excluded from user-facing content
-3. **User Impact**: Describe what users will see or experience from this change
-4. **Category**: Classify as 'feature', 'bugfix', 'refactor', 'documentation', or 'other'
+1. **Summary**: Создать краткое, понятное для пользователей описание (1-2 предложения)
+2. **Technical Details**: Выделить технические термины, ссылки на код и внутренние заметки, которые следует исключить из пользовательских release notes
+3. **User Impact**: Описать, что увидят или испытают пользователи от этого изменения
+4. **Category**: Классифицировать как 'feature', 'bugfix', 'refactor', 'documentation' или 'other'
 
-Format your response as JSON:
-{
-  "summary": "concise summary text",
-  "technicalDetails": ["term1", "term2", "reference1"],
-  "userImpact": "user impact description",
-  "category": "feature|bugfix|refactor|documentation|other"
-}`;
+IMPORTANT: Return ONLY valid JSON without any markdown formatting, code blocks, or additional text.
+Example response format:
+{"summary": "краткое описание изменений", "technicalDetails": ["термин1", "термин2"], "userImpact": "описание влияния на пользователей", "category": "feature"}`;
     }
 
     private buildReleaseNotesPrompt(mrs: MergeRequest[]): string {
         const mrSummaries = mrs.map((mr, index) =>
             `MR ${index + 1}:
+Iid: ${mr.iid}
 Title: ${mr.title}
-Description: ${mr.description?.substring(0, 200) || 'No description'}
-Labels: ${mr.labels?.join(', ') || 'None'}
-Author: ${mr.author?.username || 'Unknown'}`
+Description: ${mr.description?.substring(0, 200) || 'Описание отсутствует'}
+Labels: ${mr.labels?.join(', ') || 'Метки отсутствуют'}
+Author: ${mr.author?.username || 'Неизвестен'}`
         ).join('\n\n');
 
         return `You are generating release notes from the following merge requests.
 
+IMPORTANT: Respond in RUSSIAN language only.
+
 MERGE REQUESTS:
 ${mrSummaries}
 
-TASK: Create a comprehensive release notes summary with the following sections:
+ЗАДАЧА: Создать подробную сводку release notes со следующими разделами:
 
-1. **Summary**: Overall description of the release
-2. **Features**: New features added
-3. **Bug Fixes**: Issues resolved
-4. **Technical Changes**: Refactoring, performance improvements, etc.
-5. **Contributors**: List of contributors (unique usernames)
+1. **Summary**: Общее описание релиза
+2. **Features**: Новые функции, которые были добавлены
+3. **Bug Fixes**: Проблемы, которые были решены
+4. **Technical Changes**: Рефакторинг, улучшения производительности и т.д.
+5. **Contributors**: Список контрибьюторов (уникальные имена пользователей)
 
-Keep descriptions user-friendly and avoid technical jargon where possible.
-Format as JSON with arrays of strings for each section.`;
+Держите описания понятными для пользователей и избегайте технического жаргона где возможно.
+
+IMPORTANT: Return ONLY valid JSON without any markdown formatting, code blocks, or additional text.
+Example response format:
+{"summary": "Сводка релиза", "features": ["Новая функция 1", "Новая функция 2"], "bugfixes": ["Исправлена ошибка 1"], "technical": ["Техническое изменение 1"], "contributors": ["user1", "user2"]}`;
     }
 
     private buildTechnicalExtractionPrompt(mr: MergeRequest): string {
         return `Analyze this merge request and extract technical details that should be excluded from user-facing release notes.
 
+IMPORTANT: Respond in RUSSIAN language only.
+
 MERGE REQUEST:
+Iid: ${mr.iid}
 Title: ${mr.title}
 Description: ${mr.description}
 
-Identify and categorize:
-1. **Technical Terms**: Programming terms, framework names, technical concepts
-2. **Code References**: File paths, class names, method names, commit hashes
-3. **Internal Notes**: TODOs, FIXMEs, internal discussions, implementation details
+Выделить и категоризировать:
+1. **Technical Terms**: Термины программирования, названия фреймворков, технические концепции
+2. **Code References**: Пути к файлам, названия классов, методов, хеши коммитов
+3. **Internal Notes**: TODO, FIXME, внутренние обсуждения, детали реализации
 
-Format as JSON:
-{
-  "technicalTerms": ["term1", "term2"],
-  "codeReferences": ["path/to/file.js", "ClassName.method()"],
-  "internalNotes": ["TODO: something", "FIXME: issue"]
-}`;
+IMPORTANT: Return ONLY valid JSON without any markdown formatting, code blocks, or additional text.
+Example response format:
+{"technicalTerms": ["термин1", "термин2"], "codeReferences": ["path/to/file.js", "ClassName.method()"], "internalNotes": ["TODO: что-то", "FIXME: проблема"]}`;
     }
 
-    private async callOllama(prompt: string): Promise<string> {
-        const response = await fetch(`${this.ollamaUrl}/api/generate`, {
+    private async callLLM(prompt: string): Promise<string> {
+        const response = await fetch(process.env.LLM_URL!, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'Authorization': `Bearer ${process.env.API_KEY!}`
             },
             body: JSON.stringify({
-                model: 'llama2', // Default model, can be configured
-                prompt,
-                stream: false,
-                options: {
-                    temperature: 0.1, // Low temperature for consistent results
-                    top_p: 0.9,
-                    num_predict: 1000
-                }
+                model: process.env.LLM_MODEL!,
+                messages: [
+                    {
+                        role: "developer",
+                        content: prompt
+                    }
+                ],
+                stream: false,  // Disable streaming to avoid 400 errors
+                temperature: 0.1,  // Add temperature for consistency
             }),
         });
 
         if (!response.ok) {
-            throw new Error(`Ollama API error: ${response.status} ${response.statusText}`);
+            const errorText = await response.text();
+            console.error('LLM API Error Details:', {
+                status: response.status,
+                statusText: response.statusText,
+                url: process.env.LLM_URL,
+                model: process.env.LLM_MODEL,
+                hasApiKey: !!process.env.API_KEY,
+                errorBody: errorText
+            });
+            throw new Error(`LLM API error: ${response.status} ${response.statusText}. Details: ${errorText}`);
         }
 
         const data = await response.json();
-        return data.response || '';
+        console.log('LLM API Response:', data);  // Debug logging
+
+        // Handle GPUStack/OpenAI-compatible response format
+        if (data.choices && data.choices[0] && data.choices[0].message) {
+            return data.choices[0].message.content;
+        }
+
+        // Fallback for Ollama format
+        return data.response || data.content || '';
     }
 
     private parseCleaningResponse(originalMr: MergeRequest, llmResponse: string): any {
         try {
-            const parsed = JSON.parse(llmResponse);
+            // Try to extract JSON from response (LLM might return markdown or extra text)
+            const jsonMatch = llmResponse.match(/```json\s*(\{[\s\S]*?\})\s*```/) ||
+                             llmResponse.match(/\{[\s\S]*\}/);
+
+            const jsonString = jsonMatch ? jsonMatch[1] || jsonMatch[0] : llmResponse;
+            const parsed = JSON.parse(jsonString.trim());
 
             return {
                 cleaned: {
@@ -173,6 +202,7 @@ Format as JSON:
         } catch (error) {
             // Fallback if JSON parsing fails
             console.warn('Failed to parse LLM cleaning response, using fallback');
+            console.warn('LLM Response was:', llmResponse);
             return {
                 cleaned: originalMr,
                 summary: originalMr.title || 'No summary available',
@@ -185,7 +215,12 @@ Format as JSON:
 
     private parseReleaseNotesResponse(llmResponse: string): any {
         try {
-            const parsed = JSON.parse(llmResponse);
+            // Try to extract JSON from response (LLM might return markdown or extra text)
+            const jsonMatch = llmResponse.match(/```json\s*(\{[\s\S]*?\})\s*```/) ||
+                             llmResponse.match(/\{[\s\S]*\}/);
+
+            const jsonString = jsonMatch ? jsonMatch[1] || jsonMatch[0] : llmResponse;
+            const parsed = JSON.parse(jsonString.trim());
 
             return {
                 summary: parsed.summary || '',
@@ -196,6 +231,7 @@ Format as JSON:
             };
         } catch (error) {
             console.warn('Failed to parse LLM release notes response, using fallback');
+            console.warn('LLM Response was:', llmResponse);
             return {
                 summary: 'Release with multiple improvements',
                 features: [],

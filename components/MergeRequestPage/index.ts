@@ -1,0 +1,1 @@
+export { MergeRequestPage } from './MergeRequestPage';
