@@ -67,12 +67,18 @@ export interface MergeRequestQuery {
     maxPages?: number;
 }
 
+/** Состояние милстона */
+export enum MilestoneState {
+    Active = 'active',
+    Closed = 'closed',
+}
+
 /** Запрос на получение милстонов */
 export interface MilestoneQuery {
     /** ID проекта */
     projectId: string | number;
     /** Состояние */
-    state?: MergeRequestState.Opened | MergeRequestState.Closed;
+    state?: MilestoneState;
     /** Количество запросов на странице */
     perPage?: number;
     /** Страница */
