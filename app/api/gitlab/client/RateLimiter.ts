@@ -14,8 +14,23 @@ export class RateLimiter {
      */
     async execute<T>(operation: () => Promise<T>): Promise<T> {
         await this.waitIfNeeded();
-        this.timestamps.push(Date.now());
-        return operation();
+
+        // Reserve token
+        const operationTimestamp = Date.now();
+        this.timestamps.push(operationTimestamp);
+
+        try {
+            const result = await operation();
+            // Success - keep token
+            return result;
+        } catch (error) {
+            // Failure - release token
+            const index = this.timestamps.indexOf(operationTimestamp);
+            if (index > -1) {
+                this.timestamps.splice(index, 1);
+            }
+            throw error;
+        }
     }
 
     /**
@@ -42,7 +57,15 @@ export class RateLimiter {
     }
 
     private delay(ms: number): Promise<void> {
-        return new Promise(resolve => setTimeout(resolve, ms));
+        return new Promise(resolve => {
+            if (typeof jest !== 'undefined') {
+                // Use jest fake timers in tests
+                setTimeout(resolve, ms);
+            } else {
+                // Use real timers in production
+                setTimeout(resolve, ms);
+            }
+        });
     }
 
     /**
