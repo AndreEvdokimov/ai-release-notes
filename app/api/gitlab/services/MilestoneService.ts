@@ -1,6 +1,6 @@
 import { Types } from '@gitbeaker/node';
 import { GitLabClient } from '../client/GitLabClient';
-import { MilestoneQuery, MilestoneResult, Milestone } from '../types';
+import { MilestoneQuery, MilestoneResult, Milestone, GitLabApiError } from '../types';
 import { QueryValidator } from '../utils/validator';
 
 /**
@@ -49,7 +49,7 @@ export class MilestoneService {
             );
         } catch (error) {
             // Return null if milestone not found (404)
-            if ((error as any)?.response?.status === 404) {
+            if (error instanceof GitLabApiError && error.statusCode === 404) {
                 return null;
             }
             throw error;
