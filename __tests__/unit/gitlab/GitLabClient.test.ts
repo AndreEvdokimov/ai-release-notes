@@ -30,11 +30,11 @@ describe('GitLabClient', () => {
         client = new GitLabClient(config, logger);
     });
 
-    describe('executeWithRetry', () => {
+    describe('execute', () => {
         it('should execute operation successfully on first attempt', async () => {
             const mockOperation = jest.fn().mockResolvedValue('success');
 
-            const result = await client.executeWithRetry(mockOperation, 'test-operation');
+            const result = await client.execute(mockOperation, 'test-operation');
 
             expect(result).toBe('success');
             expect(mockOperation).toHaveBeenCalledTimes(1);
@@ -45,7 +45,7 @@ describe('GitLabClient', () => {
                 .mockRejectedValueOnce({ response: { status: 500 } }) // retryable
                 .mockResolvedValueOnce('success');
 
-            const result = await client.executeWithRetry(mockOperation, 'test-operation');
+            const result = await client.execute(mockOperation, 'test-operation');
 
             expect(result).toBe('success');
             expect(mockOperation).toHaveBeenCalledTimes(2);
@@ -55,7 +55,7 @@ describe('GitLabClient', () => {
             const mockOperation = jest.fn()
                 .mockRejectedValue({ response: { status: 500 } });
 
-            await expect(client.executeWithRetry(mockOperation, 'test-operation'))
+            await expect(client.execute(mockOperation, 'test-operation'))
                 .rejects.toThrow(GitLabApiError);
 
             expect(mockOperation).toHaveBeenCalledTimes(2); // 2 attempts
@@ -65,7 +65,7 @@ describe('GitLabClient', () => {
             const mockOperation = jest.fn()
                 .mockRejectedValue({ response: { status: 400 } }); // not retryable
 
-            await expect(client.executeWithRetry(mockOperation, 'test-operation'))
+            await expect(client.execute(mockOperation, 'test-operation'))
                 .rejects.toThrow(GitLabApiError);
 
             expect(mockOperation).toHaveBeenCalledTimes(1); // only 1 attempt
