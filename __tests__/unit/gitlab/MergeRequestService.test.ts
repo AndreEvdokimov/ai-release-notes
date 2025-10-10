@@ -69,11 +69,54 @@ describe('MergeRequestService', () => {
 
             const result = await service.getMergeRequests({
                 projectId: '123',
-                perPage: 100
+                perPage: 100,
+                maxPages: 2
             });
 
             expect(result.items).toHaveLength(101);
             expect(mockClient.execute).toHaveBeenCalledTimes(2);
+
+            // Check pagination metadata
+            expect(result.pagination.currentPage).toBe(2); // Last page loaded (we loaded up to page 2)
+            expect(result.pagination.totalPages).toBe(2);   // Pages loaded so far
+            expect(result.pagination.totalItems).toBe(101);
+            expect(result.pagination.hasMore).toBe(false); // maxPages reached but last page not full
+        });
+
+        it('should detect hasMore when maxPages reached and last page full', async () => {
+            const fullPage = Array(100).fill(mockMRs[0]); // Exactly perPage items
+
+            mockClient.execute.mockResolvedValue(fullPage);
+
+            const result = await service.getMergeRequests({
+                projectId: '123',
+                perPage: 100,
+                maxPages: 1 // Only allow 1 page
+            });
+
+            expect(result.items).toHaveLength(100);
+            expect(result.pagination.currentPage).toBe(1);
+            expect(result.pagination.totalPages).toBe(1);
+            expect(result.pagination.totalItems).toBe(100);
+            expect(result.pagination.hasMore).toBe(true); // maxPages reached AND last page full
+        });
+
+        it('should not set hasMore when under maxPages', async () => {
+            const partialPage = Array(50).fill(mockMRs[0]); // Less than perPage
+
+            mockClient.execute.mockResolvedValue(partialPage);
+
+            const result = await service.getMergeRequests({
+                projectId: '123',
+                perPage: 100,
+                maxPages: 5 // Allow more pages
+            });
+
+            expect(result.items).toHaveLength(50);
+            expect(result.pagination.currentPage).toBe(1);
+            expect(result.pagination.totalPages).toBe(1);
+            expect(result.pagination.totalItems).toBe(50);
+            expect(result.pagination.hasMore).toBe(false); // Under maxPages limit
         });
 
         it('should validate query parameters', async () => {
@@ -86,6 +129,11 @@ describe('MergeRequestService', () => {
                 projectId: '123',
                 perPage: 150
             })).rejects.toThrow('perPage must be between 1 and 100');
+
+            await expect(service.getMergeRequests({
+                projectId: '123',
+                maxPages: 0
+            })).rejects.toThrow('maxPages must be >= 1');
         });
     });
 });

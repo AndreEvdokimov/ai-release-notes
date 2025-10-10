@@ -99,13 +99,29 @@ export class MergeRequestService {
      */
     private createPagination(items: MergeRequest[], query: MergeRequestQuery) {
         const perPage = query.perPage ?? 100;
-        const totalPages = Math.ceil(items.length / perPage);
+        const maxPages = query.maxPages ?? 10;
+
+        // Compute how many pages we've actually fetched
+        const pagesFetched = items.length > 0
+            ? Math.ceil(items.length / perPage)
+            : 0;
+
+        // currentPage represents the last page we've loaded
+        // If we loaded 2 pages, we're "on" page 2
+        const currentPage = pagesFetched;
+
+        // We don't know the actual total pages, so we set it to what we've fetched
+        const totalPages = pagesFetched;
+
+        // Determine if there are more pages available
+        // We can only know this if we've reached maxPages limit AND the last page was full
+        const hasMore = pagesFetched >= maxPages && (items.length % perPage === 0);
 
         return {
-            currentPage: 1,
-            totalPages,
+            currentPage,    // Last page we've loaded
+            totalPages,     // Pages loaded so far (we don't know total)
             totalItems: items.length,
-            hasMore: totalPages > 1
+            hasMore
         };
     }
 }
