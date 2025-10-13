@@ -65,7 +65,7 @@ describe('GitLab CI/CD Configuration', () => {
       expect(e2eTestJob.stage).toBe('test');
       expect(e2eTestJob.dependencies).toContain('install');
       expect(e2eTestJob.image).toBe('mcr.microsoft.com/playwright:v1.52.0-noble');
-      expect(e2eTestJob.script).toContain('yarn test:e2e:list');
+      expect(e2eTestJob.script).toContain('yarn test:e2e:docker');
     });
   });
 
