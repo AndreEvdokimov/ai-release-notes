@@ -1,16 +1,12 @@
 import { GitLabClient } from '../../../app/api/gitlab/client/GitLabClient';
-import { ConsoleLogger } from '../../../app/api/gitlab/client/Logger';
 import { MilestoneService } from '../../../app/api/gitlab/services/MilestoneService';
-import { GitLabApiError, GitLabConfig, MilestoneState } from '../../../app/api/gitlab/types';
+import { GitLabApiError, MilestoneState } from '../../../app/api/gitlab/types';
 
 describe('MilestoneService', () => {
   let service: MilestoneService;
   let mockClient: jest.Mocked<GitLabClient>;
-  let logger: ConsoleLogger;
 
   beforeEach(() => {
-    logger = new ConsoleLogger();
-
     // Create mock client
     mockClient = {
       execute: jest.fn(),
