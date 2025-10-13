@@ -88,8 +88,8 @@ export class GitLabClient {
     const statusCode = (error as any)?.response?.status;
     const errorCode = (error as any)?.code;
 
-    // Retry on 5xx server errors
-    if (statusCode && statusCode >= 500) return true;
+    // Retry on 429 (Too Many Requests) or 5xx server errors
+    if (statusCode && (statusCode === 429 || statusCode >= 500)) return true;
 
     // Retry on network errors
     const networkErrors = ['ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'ECONNREFUSED'];
