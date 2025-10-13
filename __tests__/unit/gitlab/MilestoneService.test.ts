@@ -1,7 +1,7 @@
 import { GitLabClient } from '../../../app/api/gitlab/client/GitLabClient';
 import { ConsoleLogger } from '../../../app/api/gitlab/client/Logger';
 import { MilestoneService } from '../../../app/api/gitlab/services/MilestoneService';
-import { GitLabConfig } from '../../../app/api/gitlab/types';
+import { GitLabConfig, MilestoneState } from '../../../app/api/gitlab/types';
 
 describe('MilestoneService', () => {
   let service: MilestoneService;
@@ -47,7 +47,7 @@ describe('MilestoneService', () => {
     });
 
     it('should fetch milestones with state filter', async () => {
-      await service.getMilestones({ projectId: '123', state: 'active' });
+      await service.getMilestones({ projectId: '123', state: MilestoneState.Active });
 
       expect(mockClient.execute).toHaveBeenCalled();
     });
