@@ -75,7 +75,7 @@ export class MergeRequestService {
         page: currentPage,
       };
 
-      /** Страница, содержащая MRs */
+      /** Page of merge requests */
       const mrsPage: MergeRequest[] = await this.client.execute<MergeRequest[]>(
         () => this.client.gitlab.MergeRequests.all(params),
         `fetch MRs page ${currentPage}`
@@ -124,7 +124,7 @@ export class MergeRequestService {
    */
   private createPagination(items: MergeRequest[], query: MergeRequestQuery) {
     const perPage = query.perPage ?? 100;
-    const maxPages = query.maxPages ?? 10;
+    const maxPages = query.maxPages ?? Infinity;
 
     // Compute how many pages we've actually fetched
     const pagesFetched = items.length > 0 ? Math.ceil(items.length / perPage) : 0;
