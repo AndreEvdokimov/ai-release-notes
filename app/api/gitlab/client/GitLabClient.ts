@@ -1,110 +1,104 @@
-import { Gitlab } from "@gitbeaker/node";
-import { GitLabConfig, GitLabApiError, Logger } from '../types';
+import { Gitlab } from '@gitbeaker/node';
+import { GitLabApiError, GitLabConfig, Logger } from '../types';
 import { RateLimiter } from './RateLimiter';
 
 /**
  * GitLab API client with rate limiting and retry logic
  */
 export class GitLabClient {
-    private readonly api: InstanceType<typeof Gitlab>;
-    private readonly rateLimiter?: RateLimiter;
-    private readonly retryAttempts: number;
-    private readonly retryDelay: number;
+  private readonly api: InstanceType<typeof Gitlab>;
+  private readonly rateLimiter?: RateLimiter;
+  private readonly retryAttempts: number;
+  private readonly retryDelay: number;
 
-    constructor(
-        config: GitLabConfig,
-        private readonly logger: Logger
-    ) {
-        this.api = new Gitlab({
-            host: config.host,
-            token: config.token,
-        });
+  constructor(
+    config: GitLabConfig,
+    private readonly logger: Logger
+  ) {
+    this.api = new Gitlab({
+      host: config.host,
+      token: config.token,
+    });
 
-        // Setup rate limiting if configured
-        if (config.rateLimit) {
-            this.rateLimiter = new RateLimiter(
-                config.rateLimit.requests,
-                config.rateLimit.period
-            );
+    // Setup rate limiting if configured
+    if (config.rateLimit) {
+      this.rateLimiter = new RateLimiter(config.rateLimit.requests, config.rateLimit.period);
+    }
+
+    // Setup retry configuration
+    this.retryAttempts = config.retry?.attempts ?? 1;
+    this.retryDelay = config.retry?.delay ?? 1000;
+  }
+
+  /**
+   * Execute operation with retry logic and rate limiting
+   */
+  async execute<T>(operation: () => Promise<T>, operationName: string): Promise<T> {
+    const wrappedOperation = this.rateLimiter
+      ? () => this.rateLimiter!.execute(operation)
+      : operation;
+
+    return this.executeWithRetry(wrappedOperation, operationName);
+  }
+
+  /**
+   * Direct access to GitLab API for custom operations
+   */
+  get gitlab(): InstanceType<typeof Gitlab> {
+    return this.api;
+  }
+
+  /**
+   * Execute operation with retry logic
+   */
+  private async executeWithRetry<T>(
+    operation: () => Promise<T>,
+    operationName: string
+  ): Promise<T> {
+    let lastError: unknown;
+
+    for (let attempt = 1; attempt <= this.retryAttempts; attempt++) {
+      try {
+        this.logger.debug(`${operationName} (attempt ${attempt}/${this.retryAttempts})`);
+        const result = await operation();
+        return result;
+      } catch (error) {
+        lastError = error;
+        this.logger.warn(`${operationName} failed (attempt ${attempt}):`, error);
+
+        // Don't retry on last attempt or non-retryable errors
+        if (attempt === this.retryAttempts || !this.isRetryable(error)) {
+          break;
         }
 
-        // Setup retry configuration
-        this.retryAttempts = config.retry?.attempts ?? 1;
-        this.retryDelay = config.retry?.delay ?? 1000;
+        // Exponential backoff
+        const delay = this.retryDelay * attempt;
+        await this.delay(delay);
+      }
     }
 
-    /**
-     * Execute operation with retry logic and rate limiting
-     */
-    async execute<T>(
-        operation: () => Promise<T>,
-        operationName: string
-    ): Promise<T> {
-        const wrappedOperation = this.rateLimiter
-            ? () => this.rateLimiter!.execute(operation)
-            : operation;
+    // All retries failed
+    throw GitLabApiError.fromError(lastError, operationName);
+  }
 
-        return this.executeWithRetry(wrappedOperation, operationName);
-    }
+  /**
+   * Check if error is retryable
+   */
+  private isRetryable(error: unknown): boolean {
+    const statusCode = (error as any)?.response?.status;
+    const errorCode = (error as any)?.code;
 
-    /**
-     * Direct access to GitLab API for custom operations
-     */
-    get gitlab(): InstanceType<typeof Gitlab> {
-        return this.api;
-    }
+    // Retry on 5xx server errors
+    if (statusCode && statusCode >= 500) return true;
 
-    /**
-     * Execute operation with retry logic
-     */
-    private async executeWithRetry<T>(
-        operation: () => Promise<T>,
-        operationName: string
-    ): Promise<T> {
-        let lastError: unknown;
+    // Retry on network errors
+    const networkErrors = ['ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'ECONNREFUSED'];
+    if (errorCode && networkErrors.includes(errorCode)) return true;
 
-        for (let attempt = 1; attempt <= this.retryAttempts; attempt++) {
-            try {
-                this.logger.debug(`${operationName} (attempt ${attempt}/${this.retryAttempts})`);
-                const result = await operation();
-                return result;
-            } catch (error) {
-                lastError = error;
-                this.logger.warn(`${operationName} failed (attempt ${attempt}):`, error);
+    return false;
+  }
 
-                // Don't retry on last attempt or non-retryable errors
-                if (attempt === this.retryAttempts || !this.isRetryable(error)) {
-                    break;
-                }
-
-                // Exponential backoff
-                const delay = this.retryDelay * attempt;
-                await this.delay(delay);
-            }
-        }
-
-        // All retries failed
-        throw GitLabApiError.fromError(lastError, operationName);
-    }
-
-    /**
-     * Check if error is retryable
-     */
-    private isRetryable(error: unknown): boolean {
-        const statusCode = (error as any)?.response?.status;
-        const errorCode = (error as any)?.code;
-
-        // Retry on 5xx server errors
-        if (statusCode && statusCode >= 500) return true;
-
-        // Retry on network errors
-        const networkErrors = ['ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'ECONNREFUSED'];
-        if (errorCode && networkErrors.includes(errorCode)) return true;
-
-        return false;
-    }
-
-    private delay(ms: number): Promise<void> {
-        return new Promise(resolve => setTimeout(resolve, ms));
-    }
+  private delay(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
 }
