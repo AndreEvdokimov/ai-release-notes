@@ -6,6 +6,9 @@ import { FilterSettings, MergeRequest } from '../types';
 export class MergeRequestFilter {
   /**
    * Apply filters to merge requests
+   * @param mergeRequests Array of merge requests to filter
+   * @param settings Filter settings to apply
+   * @returns Filtered array of merge requests
    */
   static apply(mergeRequests: MergeRequest[], settings?: FilterSettings): MergeRequest[] {
     if (!settings) return mergeRequests;
@@ -17,6 +20,9 @@ export class MergeRequestFilter {
 
   /**
    * Check if MR should be excluded
+   * @param mr Merge request to check
+   * @param settings Filter settings to apply
+   * @returns True if merge request should be excluded
    */
   private static shouldExclude(mr: MergeRequest, settings: FilterSettings): boolean {
     return this.hasExcludedLabel(mr, settings) || this.hasExcludedSubstring(mr, settings);
@@ -24,6 +30,9 @@ export class MergeRequestFilter {
 
   /**
    * Check if MR has any excluded labels
+   * @param mr Merge request to check
+   * @param settings Filter settings to apply
+   * @returns True if merge request has excluded labels
    */
   private static hasExcludedLabel(mr: MergeRequest, settings: FilterSettings): boolean {
     const caseSensitive = settings.caseSensitive ?? false;
@@ -42,6 +51,9 @@ export class MergeRequestFilter {
 
   /**
    * Check if MR has any excluded substrings in title or description
+   * @param mr Merge request to check
+   * @param settings Filter settings to apply
+   * @returns True if merge request has excluded substrings
    */
   private static hasExcludedSubstring(mr: MergeRequest, settings: FilterSettings): boolean {
     let text = `${mr.title || ''} ${mr.description || ''}`;

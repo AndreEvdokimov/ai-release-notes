@@ -4,6 +4,11 @@
 export class RateLimiter {
   private timestamps: number[] = [];
 
+  /**
+   * Create rate limiter
+   * @param maxRequests Maximum number of requests allowed in the time period
+   * @param periodMs Time period in milliseconds
+   */
   constructor(
     private readonly maxRequests: number,
     private readonly periodMs: number
@@ -38,6 +43,7 @@ export class RateLimiter {
 
   /**
    * Wait if rate limit would be exceeded
+   * @returns Promise that resolves when rate limit allows execution
    */
   private async waitIfNeeded(): Promise<void> {
     const now = Date.now();
@@ -70,6 +76,7 @@ export class RateLimiter {
 
   /**
    * Reset rate limiter state
+   * @returns void
    */
   reset(): void {
     this.timestamps = [];

@@ -4,6 +4,10 @@ import { Logger } from '../types';
  * Simple console logger for GitLab API
  */
 export class ConsoleLogger implements Logger {
+  /**
+   * Create console logger
+   * @param prefix Log message prefix
+   */
   constructor(private readonly prefix = '[GitLab API]') {}
 
   debug(message: string, ...args: unknown[]): void {

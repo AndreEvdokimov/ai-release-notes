@@ -4,145 +4,164 @@ import { Types } from '@gitbeaker/node';
 
 // ===== Configuration =====
 
-/** Конфигурация для GitLab API */
+/** GitLab API Configuration */
 export interface GitLabConfig {
-  /** Адрес сервера */
+  /** Server host URL */
   host: string;
-  /** Токен для доступа к  API */
+  /** Access token for API */
   token: string;
-  /** Лимит запросов */
+  /** Rate limiting configuration */
   rateLimit?: {
-    /** Количество запросов */
+    /** Number of requests */
     requests: number;
-    /** Период в миллисекундах */
+    /** Time period in milliseconds */
     period: number;
   };
-  /** Максимальное количество попыток */
+  /** Maximum retry attempts */
   retry?: {
-    /** Максимальное количество попыток */
+    /** Number of retry attempts */
     attempts: number;
-    /** Задержка в миллисекундах */
+    /** Delay between retries in milliseconds */
     delay: number;
   };
 }
 
-/** Состояние MR */
+/** Merge request state */
 export enum MergeRequestState {
+  /** Merge request is open */
   Opened = 'opened',
+  /** Merge request is closed */
   Closed = 'closed',
+  /** Merge request is merged */
   Merged = 'merged',
 }
 
-/** Сортировка по полю MR */
+/** Merge request ordering field */
 export enum MergeRequestOrderBy {
+  /** Order by creation date */
   CreatedAt = 'created_at',
+  /** Order by last update date */
   UpdatedAt = 'updated_at',
 }
 
-/** Сортировка MR */
+/** Merge request sort order */
 export enum MergeRequestSort {
+  /** Ascending order */
   Asc = 'asc',
+  /** Descending order */
   Desc = 'desc',
 }
-/** Запрос на получение MR */
+/** Query for fetching merge requests */
 export interface MergeRequestQuery {
-  /** ID проекта */
+  /** Project ID */
   projectId: string | number;
   state?: MergeRequestState;
-  /** Метки */
+  /** Labels filter */
   labels?: string[];
-  /** Милистон */
+  /** Milestone filter */
   milestone?: string;
-  /** Дата создания после */
+  /** Created after date */
   createdAfter?: Date;
-  /** Дата обновления после */
+  /** Updated after date */
   updatedAfter?: Date;
-  /** Сортировка по полю */
+  /** Field to order by */
   orderBy?: MergeRequestOrderBy;
-  /** Сортировка */
+  /** Sort direction */
   sort?: MergeRequestSort;
-  /** Количество запросов на странице */
+  /** Items per page */
   perPage?: number;
-  /** Максимальное количество страниц */
+  /** Maximum number of pages to fetch */
   maxPages?: number;
 }
 
-/** Состояние милстона */
+/** Milestone state */
 export enum MilestoneState {
+  /** Milestone is active */
   Active = 'active',
+  /** Milestone is closed */
   Closed = 'closed',
 }
 
-/** Запрос на получение милстонов */
+/** Query for fetching milestones */
 export interface MilestoneQuery {
-  /** ID проекта */
+  /** Project ID */
   projectId: string | number;
-  /** Состояние */
+  /** State filter */
   state?: MilestoneState;
-  /** Количество запросов на странице */
+  /** Items per page */
   perPage?: number;
-  /** Страница */
+  /** Page number */
   page?: number;
 }
 
-/** Настройки фильтрации */
+/** Filter settings */
 export interface FilterSettings {
-  /** Исключенные метки */
+  /** Labels to exclude */
   excludedLabels?: string[];
-  /** Исключенные подстроки */
+  /** Substrings to exclude */
   excludedSubstrings?: string[];
-  /** Учитывать регистр */
+  /** Case sensitive matching */
   caseSensitive?: boolean;
 }
 
 // ===== Result Types =====
-/** Результат запроса на получение MR */
+/** Result of merge request query */
 export interface MergeRequestResult {
-  /** MR */
+  /** Merge requests */
   items: Types.MergeRequestSchema[];
-  /** Суммария */
+  /** Summary statistics */
   summary: {
-    /** Общее количество */
+    /** Total count */
     total: number;
-    /** Открытых */
+    /** Opened count */
     opened: number;
-    /** Закрытых */
+    /** Closed count */
     closed: number;
-    /** Слитых */
+    /** Merged count */
     merged: number;
-    /** Отфильтрованных */
+    /** Filtered count */
     filtered: number;
   };
-  /** Пагинация */
+  /** Pagination info */
   pagination: {
-    /** Последняя загруженная страница (мы загрузили данные до этой страницы включительно) */
+    /** Last page loaded (we have loaded data up to and including this page) */
     currentPage: number;
-    /** Количество загруженных страниц (мы не знаем общее количество страниц в API) */
+    /** Number of pages loaded (we don't know the total number of pages in the API) */
     totalPages: number;
-    /** Общее количество элементов */
+    /** Total number of items */
     totalItems: number;
-    /** Есть ли ещё страницы для загрузки (только если достигнут лимит maxPages и последняя страница была полной) */
+    /** Whether there are more pages to load (only if maxPages limit reached and last page was full) */
     hasMore: boolean;
   };
 }
 
-/** Результат запроса на получение милстонов */
+/** Result of milestone query */
 export interface MilestoneResult {
-  /** Милстоны */
+  /** Milestones */
   items: Types.MilestoneSchema[];
-  /** Суммария */
+  /** Summary statistics */
   summary: {
-    /** Общее количество */
+    /** Total count */
     total: number;
-    /** Открытых */
+    /** Active count */
     active: number;
-    /** Закрытых */
+    /** Closed count */
     closed: number;
   };
 }
 
 // ===== Error Types =====
+/**
+ * Custom error class for GitLab API operations
+ */
 export class GitLabApiError extends Error {
+  /**
+   * Create a GitLab API error
+   * @param message Error message
+   * @param operation Name of the operation that failed
+   * @param statusCode HTTP status code from the API response
+   * @param originalError Original error that was caught
+   */
   constructor(
     message: string,
     public readonly operation: string,
@@ -153,6 +172,12 @@ export class GitLabApiError extends Error {
     this.name = 'GitLabApiError';
   }
 
+  /**
+   * Create a GitLabApiError from any error
+   * @param error Original error to wrap
+   * @param operation Name of the operation that failed
+   * @returns GitLabApiError instance
+   */
   static fromError(error: unknown, operation: string): GitLabApiError {
     if (error instanceof GitLabApiError) return error;
 
@@ -164,13 +189,41 @@ export class GitLabApiError extends Error {
 }
 
 // ===== Logger Interface =====
+/**
+ * Logger interface for GitLab API operations
+ */
 export interface Logger {
+  /**
+   * Log debug message
+   * @param message Debug message
+   * @param args Additional arguments to log
+   */
   debug: (message: string, ...args: unknown[]) => void;
+
+  /**
+   * Log info message
+   * @param message Info message
+   * @param args Additional arguments to log
+   */
   info: (message: string, ...args: unknown[]) => void;
+
+  /**
+   * Log warning message
+   * @param message Warning message
+   * @param args Additional arguments to log
+   */
   warn: (message: string, ...args: unknown[]) => void;
+
+  /**
+   * Log error message
+   * @param message Error message
+   * @param args Additional arguments to log
+   */
   error: (message: string, ...args: unknown[]) => void;
 }
 
 // ===== Utility Types =====
+/** Merge request */
 export type MergeRequest = Types.MergeRequestSchema;
+/** Milestone */
 export type Milestone = Types.MilestoneSchema;

@@ -7,10 +7,16 @@ import { QueryValidator } from '../utils/validator';
  * Service for managing GitLab milestones
  */
 export class MilestoneService {
+  /**
+   * Create milestone service
+   * @param client GitLab API client
+   */
   constructor(private readonly client: GitLabClient) {}
 
   /**
    * Get milestones for a project
+   * @param query Query parameters for milestone filtering
+   * @returns Promise resolving to milestone result with items and summary
    */
   async getMilestones(query: MilestoneQuery): Promise<MilestoneResult> {
     // Validate query
@@ -36,6 +42,9 @@ export class MilestoneService {
 
   /**
    * Get single milestone by ID
+   * @param projectId Project ID or path
+   * @param milestoneId Milestone ID
+   * @returns Promise resolving to milestone or null if not found
    */
   async getMilestone(projectId: string | number, milestoneId: number): Promise<Milestone | null> {
     QueryValidator.validateProjectId(projectId);
@@ -56,6 +65,8 @@ export class MilestoneService {
 
   /**
    * Create summary statistics
+   * @param milestones Array of milestones to summarize
+   * @returns Summary statistics object
    */
   private createSummary(milestones: Milestone[]) {
     const stateCount = milestones.reduce(

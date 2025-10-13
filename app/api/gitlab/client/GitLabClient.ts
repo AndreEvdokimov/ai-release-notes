@@ -11,6 +11,11 @@ export class GitLabClient {
   private readonly retryAttempts: number;
   private readonly retryDelay: number;
 
+  /**
+   * Create GitLab API client
+   * @param config GitLab API configuration
+   * @param logger Logger instance for logging operations
+   */
   constructor(
     config: GitLabConfig,
     private readonly logger: Logger
@@ -32,6 +37,9 @@ export class GitLabClient {
 
   /**
    * Execute operation with retry logic and rate limiting
+   * @param operation Async operation function to execute
+   * @param operationName Name of the operation for logging
+   * @returns Promise resolving to operation result
    */
   async execute<T>(operation: () => Promise<T>, operationName: string): Promise<T> {
     const wrappedOperation = this.rateLimiter
@@ -43,6 +51,7 @@ export class GitLabClient {
 
   /**
    * Direct access to GitLab API for custom operations
+   * @returns GitLab API client instance
    */
   get gitlab(): InstanceType<typeof Gitlab> {
     return this.api;
@@ -50,6 +59,9 @@ export class GitLabClient {
 
   /**
    * Execute operation with retry logic
+   * @param operation Async operation function to execute
+   * @param operationName Name of the operation for logging
+   * @returns Promise resolving to operation result
    */
   private async executeWithRetry<T>(
     operation: () => Promise<T>,
@@ -83,6 +95,8 @@ export class GitLabClient {
 
   /**
    * Check if error is retryable
+   * @param error Error to check
+   * @returns True if error is retryable
    */
   private isRetryable(error: unknown): boolean {
     const statusCode = (error as any)?.response?.status;
@@ -98,6 +112,11 @@ export class GitLabClient {
     return false;
   }
 
+  /**
+   * Delay execution for specified milliseconds
+   * @param ms Milliseconds to delay
+   * @returns Promise that resolves after delay
+   */
   private delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }

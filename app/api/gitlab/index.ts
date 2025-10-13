@@ -24,6 +24,7 @@ export class GitLabModule {
 
   /**
    * Get singleton instance
+   * @returns GitLab module singleton instance
    */
   static getInstance(): GitLabModule {
     if (!this.instance) {
@@ -34,6 +35,8 @@ export class GitLabModule {
 
   /**
    * Initialize GitLab module with configuration
+   * @param config GitLab API configuration
+   * @param logger Optional logger instance
    */
   initialize(config: GitLabConfig, logger?: Logger): void {
     const log = logger || defaultLogger;
@@ -45,6 +48,7 @@ export class GitLabModule {
 
   /**
    * Access to merge requests service
+   * @returns Merge request service instance
    */
   get mergeRequests(): MergeRequestService {
     if (!this.mrService) {
@@ -55,6 +59,7 @@ export class GitLabModule {
 
   /**
    * Access to milestones service
+   * @returns Milestone service instance
    */
   get milestones(): MilestoneService {
     if (!this.milestoneService) {
@@ -65,6 +70,7 @@ export class GitLabModule {
 
   /**
    * Check if module is initialized
+   * @returns True if module is initialized
    */
   get isInitialized(): boolean {
     return !!this.client;
@@ -84,6 +90,11 @@ export class GitLabModule {
 export const gitlab = GitLabModule.getInstance();
 
 // Initialization helper
+/**
+ * Initialize GitLab module globally
+ * @param config GitLab API configuration
+ * @param logger Optional logger instance
+ */
 export function initializeGitLab(config: GitLabConfig, logger?: Logger): void {
   gitlab.initialize(config, logger);
 }

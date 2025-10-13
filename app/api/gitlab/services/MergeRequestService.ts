@@ -14,10 +14,17 @@ import { QueryValidator } from '../utils/validator';
  * Service for managing GitLab merge requests
  */
 export class MergeRequestService {
+  /**
+   * Create merge request service
+   * @param client GitLab API client
+   */
   constructor(private readonly client: GitLabClient) {}
 
   /**
    * Get merge requests with optional filtering
+   * @param query Query parameters for merge request filtering
+   * @param filterSettings Optional filter settings to apply
+   * @returns Promise resolving to merge request result with items, summary and pagination
    */
   async getMergeRequests(
     query: MergeRequestQuery,
@@ -44,6 +51,8 @@ export class MergeRequestService {
 
   /**
    * Fetch merge requests from GitLab API
+   * @param query Query parameters for merge request filtering
+   * @returns Promise resolving to array of merge requests
    */
   private async fetchMergeRequests(query: MergeRequestQuery): Promise<MergeRequest[]> {
     const perPage = query.perPage ?? 100;
@@ -85,6 +94,9 @@ export class MergeRequestService {
 
   /**
    * Create summary statistics
+   * @param original Original array of merge requests
+   * @param filtered Filtered array of merge requests
+   * @returns Summary statistics object
    */
   private createSummary(original: MergeRequest[], filtered: MergeRequest[]) {
     const stateCount = original.reduce(
@@ -106,6 +118,9 @@ export class MergeRequestService {
 
   /**
    * Create pagination metadata
+   * @param items Array of merge requests
+   * @param query Query parameters used for fetching
+   * @returns Pagination metadata object
    */
   private createPagination(items: MergeRequest[], query: MergeRequestQuery) {
     const perPage = query.perPage ?? 100;
