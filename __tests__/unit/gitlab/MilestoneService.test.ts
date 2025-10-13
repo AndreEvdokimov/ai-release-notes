@@ -1,7 +1,7 @@
 import { GitLabClient } from '../../../app/api/gitlab/client/GitLabClient';
 import { ConsoleLogger } from '../../../app/api/gitlab/client/Logger';
 import { MilestoneService } from '../../../app/api/gitlab/services/MilestoneService';
-import { GitLabConfig, MilestoneState } from '../../../app/api/gitlab/types';
+import { GitLabApiError, GitLabConfig, MilestoneState } from '../../../app/api/gitlab/types';
 
 describe('MilestoneService', () => {
   let service: MilestoneService;
@@ -80,9 +80,14 @@ describe('MilestoneService', () => {
     });
 
     it('should return null when milestone not found', async () => {
-      mockClient.execute.mockRejectedValue({
-        response: { status: 404 },
-      });
+      const gitLabApiError = new GitLabApiError(
+        'Milestone not found',
+        'fetch milestone 999',
+        404,
+        undefined
+      );
+
+      mockClient.execute.mockRejectedValue(gitLabApiError);
 
       const result = await service.getMilestone('123', 999);
 
