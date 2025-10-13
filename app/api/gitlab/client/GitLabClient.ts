@@ -3,6 +3,19 @@ import { GitLabApiError, GitLabConfig, Logger } from '../types';
 import { RateLimiter } from './RateLimiter';
 
 /**
+ * Error with response
+ */
+interface ErrorWithResponse {
+  /** Response */
+  response?: {
+    /** Status */
+    status?: number;
+  };
+  /** Code */
+  code?: string;
+}
+
+/**
  * GitLab API client with rate limiting and retry logic
  */
 export class GitLabClient {
@@ -99,8 +112,9 @@ export class GitLabClient {
    * @returns True if error is retryable
    */
   private isRetryable(error: unknown): boolean {
-    const statusCode = (error as any)?.response?.status;
-    const errorCode = (error as any)?.code;
+    const errorWithResponse = error as ErrorWithResponse;
+    const statusCode = errorWithResponse.response?.status;
+    const errorCode = errorWithResponse.code;
 
     // Retry on 429 (Too Many Requests) or 5xx server errors
     if (statusCode && (statusCode === 429 || statusCode >= 500)) return true;
