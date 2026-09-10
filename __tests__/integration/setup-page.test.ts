@@ -20,6 +20,11 @@ describe('Setup Page Integration Tests', () => {
           ollamaUrl TEXT NOT NULL,
           excludedLabels TEXT,
           excludedSubstrings TEXT,
+          lastSelectedMilestoneId TEXT,
+          llmModel TEXT,
+          publishUrl TEXT,
+          publishUsername TEXT,
+          publishPassword TEXT,
           createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
           updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
         )
@@ -198,7 +203,7 @@ describe('Setup Page Integration Tests', () => {
 
     it('should have ProjectSettings table with correct structure', async () => {
       // Act: Проверяем структуру таблицы
-      const tableInfo = await prisma.$queryRaw`PRAGMA table_info(ProjectSettings)`;
+      const tableInfo = await prisma.$queryRaw`PRAGMA table_info(project_settings)`;
 
       // Assert: Проверяем наличие необходимых колонок
       const columns = (tableInfo as any[]).map((col) => col.name);

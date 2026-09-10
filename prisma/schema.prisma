@@ -11,13 +11,75 @@ datasource db {
 }
 
 model ProjectSettings {
-  id                String   @id @default(cuid())
-  gitlabProjectId   String
-  ollamaUrl         String
-  excludedLabels    String?  // Comma-separated labels
-  excludedSubstrings String? // Comma-separated substrings
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  id                      String      @id @default(cuid())
+  gitlabProjectId         String
+  ollamaUrl               String
+  excludedLabels          String? // Comma-separated labels
+  excludedSubstrings      String? // Comma-separated substrings
+  lastSelectedMilestoneId String?
+  llmModel                String?
+  publishUrl              String?
+  publishUsername         String?
+  publishPassword         String?
+  createdAt               DateTime    @default(now())
+  updatedAt               DateTime    @updatedAt
+  milestones              Milestone[]
 
   @@map("project_settings")
+}
+
+model Milestone {
+  id                   String                 @id @default(cuid())
+  gitlabId             Int
+  title                String
+  state                String?
+  projectSettingsId    String
+  projectSettings      ProjectSettings        @relation(fields: [projectSettingsId], references: [id], onDelete: Cascade)
+  mergeRequests        MergeRequest[]
+  releaseNotesDocument ReleaseNotesDocument?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  @@unique([projectSettingsId, gitlabId])
+  @@map("milestones")
+}
+
+model MergeRequest {
+  id                  String    @id @default(cuid())
+  gitlabIid           Int
+  title               String
+  webUrl              String?
+  originalDescription String?
+  shortDescription    String?
+  excluded            Boolean   @default(false)
+  milestoneId         String
+  milestone           Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@unique([milestoneId, gitlabIid])
+  @@map("merge_requests")
+}
+
+model ReleaseNotesDocument {
+  id               String                @id @default(cuid())
+  milestoneId      String                @unique
+  milestone        Milestone             @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  currentVersionId String?
+  versions         ReleaseNotesVersion[]
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+
+  @@map("release_notes_documents")
+}
+
+model ReleaseNotesVersion {
+  id         String               @id @default(cuid())
+  documentId String
+  document   ReleaseNotesDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  markdown   String
+  source     String // generated | edited
+  createdAt  DateTime             @default(now())
+
+  @@map("release_notes_versions")
 }

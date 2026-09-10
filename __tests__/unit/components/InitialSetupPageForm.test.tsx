@@ -32,7 +32,7 @@ describe('InitialSetupPage Form State Management', () => {
       </TestWrapper>
     );
 
-    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL сервиса Ollama/ });
+    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL LLM-сервиса/ });
 
     await user.clear(ollamaUrlInput);
     await user.type(ollamaUrlInput, 'http://custom-ollama:11434');
@@ -77,7 +77,7 @@ describe('InitialSetupPage Form State Management', () => {
       </TestWrapper>
     );
 
-    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL сервиса Ollama/ });
+    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL LLM-сервиса/ });
 
     // Проверяем placeholder как ожидаемое значение по умолчанию
     expect(ollamaUrlInput).toHaveAttribute('placeholder', 'http://localhost:11434');
@@ -92,7 +92,7 @@ describe('InitialSetupPage Form State Management', () => {
     );
 
     const gitlabIdInput = screen.getByRole('textbox', { name: /ID проекта GitLab/ });
-    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL сервиса Ollama/ });
+    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL LLM-сервиса/ });
     const excludedLabelsInput = screen.getByRole('textbox', { name: /Исключенные метки/ });
 
     // Заполняем несколько полей
@@ -115,7 +115,7 @@ describe('InitialSetupPage Form State Management', () => {
     );
 
     const gitlabIdInput = screen.getByRole('textbox', { name: /ID проекта GitLab/ });
-    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL сервиса Ollama/ });
+    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL LLM-сервиса/ });
 
     // Проверяем наличие атрибута required
     expect(gitlabIdInput).toHaveAttribute('required');
@@ -144,6 +144,10 @@ describe('InitialSetupPage Form State Management', () => {
         ollamaUrl: 'http://localhost:11434',
         excludedLabels: '',
         excludedSubstrings: '',
+        llmModel: '',
+        publishUrl: '',
+        publishUsername: '',
+        publishPassword: '',
       });
     });
   });

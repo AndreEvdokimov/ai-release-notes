@@ -4,6 +4,11 @@ export interface ProjectSettings {
   ollamaUrl: string;
   excludedLabels?: string | null;
   excludedSubstrings?: string | null;
+  lastSelectedMilestoneId?: string | null;
+  llmModel?: string | null;
+  publishUrl?: string | null;
+  publishUsername?: string | null;
+  publishPassword?: string | null;
 }
 
 export interface SettingsFormData {
@@ -11,6 +16,10 @@ export interface SettingsFormData {
   ollamaUrl: string;
   excludedLabels?: string;
   excludedSubstrings?: string;
+  llmModel?: string;
+  publishUrl?: string;
+  publishUsername?: string;
+  publishPassword?: string;
 }
 
 export class SettingsApiService {

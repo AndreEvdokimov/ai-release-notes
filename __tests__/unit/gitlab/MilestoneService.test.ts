@@ -1,0 +1,93 @@
+import { GitLabClient } from '../../../app/api/gitlab/client/GitLabClient';
+import { MilestoneService } from '../../../app/api/gitlab/services/MilestoneService';
+import { GitLabApiError, MilestoneState } from '../../../app/api/gitlab/types';
+
+describe('MilestoneService', () => {
+  let service: MilestoneService;
+  let mockClient: jest.Mocked<GitLabClient>;
+
+  beforeEach(() => {
+    // Create mock client
+    mockClient = {
+      execute: jest.fn(),
+      gitlab: {
+        ProjectMilestones: {
+          all: jest.fn(),
+          show: jest.fn(),
+        },
+      },
+    } as any;
+
+    service = new MilestoneService(mockClient);
+  });
+
+  describe('getMilestones', () => {
+    const mockMilestones = [
+      { id: 1, title: 'v1.0', state: 'active' },
+      { id: 2, title: 'v2.0', state: 'closed' },
+      { id: 3, title: 'v3.0', state: 'active' },
+    ];
+
+    beforeEach(() => {
+      mockClient.execute.mockResolvedValue(mockMilestones);
+    });
+
+    it('should fetch milestones with basic query', async () => {
+      const result = await service.getMilestones({ projectId: '123' });
+
+      expect(mockClient.execute).toHaveBeenCalledWith(expect.any(Function), 'fetch milestones');
+      expect(result.items).toEqual(mockMilestones);
+      expect(result.summary.total).toBe(3);
+      expect(result.summary.active).toBe(2);
+      expect(result.summary.closed).toBe(1);
+    });
+
+    it('should fetch milestones with state filter', async () => {
+      await service.getMilestones({ projectId: '123', state: MilestoneState.Active });
+
+      expect(mockClient.execute).toHaveBeenCalled();
+    });
+
+    it('should validate query parameters', async () => {
+      await expect(service.getMilestones({ projectId: '' })).rejects.toThrow(
+        'projectId is required'
+      );
+    });
+
+    it('should validate pagination parameters', async () => {
+      await expect(
+        service.getMilestones({
+          projectId: '123',
+          perPage: 150,
+        })
+      ).rejects.toThrow('perPage must be between 1 and 100');
+    });
+  });
+
+  describe('getMilestone', () => {
+    it('should fetch single milestone successfully', async () => {
+      const mockMilestone = { id: 1, title: 'v1.0', state: 'active' };
+      mockClient.execute.mockResolvedValue(mockMilestone);
+
+      const result = await service.getMilestone('123', 1);
+
+      expect(result).toEqual(mockMilestone);
+      expect(mockClient.execute).toHaveBeenCalledWith(expect.any(Function), 'fetch milestone 1');
+    });
+
+    it('should return null when milestone not found', async () => {
+      const gitLabApiError = new GitLabApiError(
+        'Milestone not found',
+        'fetch milestone 999',
+        404,
+        undefined
+      );
+
+      mockClient.execute.mockRejectedValue(gitLabApiError);
+
+      const result = await service.getMilestone('123', 999);
+
+      expect(result).toBeNull();
+    });
+  });
+});

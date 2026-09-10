@@ -24,6 +24,10 @@ export async function POST(request: NextRequest) {
       ollamaUrl: data.ollamaUrl,
       excludedLabels: data.excludedLabels || '',
       excludedSubstrings: data.excludedSubstrings || '',
+      llmModel: data.llmModel ?? null,
+      publishUrl: data.publishUrl ?? null,
+      publishUsername: data.publishUsername ?? null,
+      publishPassword: data.publishPassword ?? null,
     });
 
     return NextResponse.json({ settings });
@@ -33,9 +37,20 @@ export async function POST(request: NextRequest) {
   }
 }
 
+export async function PATCH(request: NextRequest) {
+  try {
+    const data = await request.json();
+    const settings = await ProjectSettingsService.updateSettings(data);
+    return NextResponse.json({ settings });
+  } catch (error) {
+    console.error('Error updating settings:', error);
+    const message = error instanceof Error ? error.message : 'Failed to update settings';
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
 export async function DELETE() {
   try {
-    // Удаляем все настройки для e2e тестов
     await ProjectSettingsService.clearAllSettings();
     return NextResponse.json({ message: 'Settings cleared successfully' });
   } catch (error) {

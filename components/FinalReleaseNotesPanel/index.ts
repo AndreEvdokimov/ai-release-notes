@@ -1,0 +1,1 @@
+export { FinalReleaseNotesPanel } from './FinalReleaseNotesPanel';

@@ -36,7 +36,7 @@ describe('InitialSetupPage', () => {
       </TestWrapper>
     );
 
-    expect(screen.getByLabelText(/URL сервиса Ollama/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/URL LLM-сервиса/)).toBeInTheDocument();
     expect(screen.getByPlaceholderText('http://localhost:11434')).toBeInTheDocument();
   });
 
@@ -83,7 +83,7 @@ describe('InitialSetupPage', () => {
 
     // Проверяем наличие основных элементов формы
     expect(screen.getByRole('textbox', { name: /ID проекта GitLab/ })).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: /URL сервиса Ollama/ })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /URL LLM-сервиса/ })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /Исключенные метки/ })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /Исключенные подстроки/ })).toBeInTheDocument();
   });

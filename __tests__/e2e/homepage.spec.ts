@@ -11,14 +11,14 @@ test.describe('Homepage', () => {
   test('should display welcome content', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    // Wait for the welcome content to be visible
-    // Проверяем, что либо есть настройки (и показан Welcome), либо редирект на /setup
+    // Without settings → setup; with settings → AppShell / milestone redirect
     try {
-      await expect(page.getByText('Welcome to')).toBeVisible({ timeout: 5000 });
-    } catch {
-      // Если Welcome не найден, проверяем редирект на страницу настроек
-      await expect(page).toHaveURL('/setup');
       await expect(page.getByText('Настройка проекта')).toBeVisible({ timeout: 5000 });
+      await expect(page).toHaveURL('/setup');
+    } catch {
+      await expect(page.getByText(/AI Release Notes|Milestones|Нет milestones/i)).toBeVisible({
+        timeout: 5000,
+      });
     }
   });
 

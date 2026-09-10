@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { IOptionalSettings, IRequiredSettings, initialSetupPage, SettingsPageField } from './helpers/initialSetupPage';
+import { Api } from './helpers/api';
 
 test.describe('Initial Setup E2E Tests', () => {
+  test.describe.configure({ mode: 'serial' });
+
   test.beforeEach(async ({ page }) => {
     // Логируем консольные ошибки для отладки
     page.on('pageerror', (error) => {
@@ -33,6 +37,20 @@ test.describe('Initial Setup E2E Tests', () => {
     }
   });
 
+  const RequiredSettings: IRequiredSettings = {
+    projectId: '1234',
+    llmUrl: 'http://localhost:11434',
+  }
+
+  const OptionalSettings: IOptionalSettings = {
+      excludedLabels: 'draft,wip',
+      excludedSubstrings: 'test,temp',
+      llmModel: 'deepSeek-v4.1-flash',
+      publishPasswordOrToken: '1234',
+      publishUrl: 'https://my-site.com/',
+      publishUser: 'Petr',
+    }
+
   test('should redirect to setup page on first launch', async ({ page }) => {
     // Act: Заходим на главную страницу
     await page.goto('/');
@@ -47,166 +65,132 @@ test.describe('Initial Setup E2E Tests', () => {
   });
 
   test('should complete full setup workflow', async ({ page }) => {
+    const settingsPage = new initialSetupPage(page);
+    
     // Act 1: Заходим на главную страницу (должен редиректить на setup)
-    await page.goto('/');
-    await expect(page).toHaveURL('/setup');
+    await settingsPage.goTo();
 
     // Act 2: Заполняем форму настроек
-    await page.getByPlaceholder('Введите ID проекта GitLab').fill('123456');
-    await page.getByPlaceholder('http://localhost:11434').clear();
-    await page.getByPlaceholder('http://localhost:11434').fill('http://localhost:11434');
-    await page.getByPlaceholder('Введите метки через запятую').fill('draft,wip');
-    await page.getByPlaceholder('Введите подстроки через запятую').fill('test,temp');
+    await settingsPage.fillRequired(RequiredSettings);
+    await settingsPage.fillOptional(OptionalSettings);
 
     // Act 3: Сохраняем настройки
-    await page.getByRole('button', { name: 'Сохранить настройки' }).click();
+    await settingsPage.Save();
 
-    // Assert: После сохранения должны быть на главной странице
-    await expect(page).toHaveURL('/');
+    // Assert: После сохранения должны быть на странице milestones
+    await expect(page).toHaveURL(/\/($|milestones\/)/);
   });
 
   test('should not redirect when settings already exist', async ({ page }) => {
     // Arrange: Создаём настройки в базе через API
     await page.request.post('/api/settings', {
-      data: {
-        gitlabProjectId: 'existing-project',
-        ollamaUrl: 'http://localhost:11434',
-        excludedLabels: 'draft',
-        excludedSubstrings: 'test',
-      },
+      data: RequiredSettings,
     });
 
     // Act: Заходим на главную страницу
     await page.goto('/');
 
-    // Assert: Должны остаться на главной странице (нет редиректа)
-    await expect(page).toHaveURL('/');
+    // Assert: Должны остаться в приложении (главная или milestone), без редиректа на setup
+    await expect(page).not.toHaveURL('/setup');
+    await expect(page).toHaveURL(/\/($|milestones\/)/);
   });
 
   test('should validate required fields', async ({ page }) => {
+    const settingsPage = new initialSetupPage(page);
+    
     // Arrange: Заходим на страницу настроек
-    await page.goto('/setup');
-
-    // Ждём загрузки страницы
-    await expect(page.getByRole('heading', { name: 'Настройка проекта' })).toBeVisible();
+    await settingsPage.goTo();
 
     // Act 1: Попытка сохранения с пустыми обязательными полями
-    await page.getByPlaceholder('Введите ID проекта GitLab').clear();
-    await page.getByPlaceholder('http://localhost:11434').clear();
-    await page.getByRole('button', { name: 'Сохранить настройки' }).click();
+    await settingsPage.clearFields([SettingsPageField.gitlabIdField, SettingsPageField.llmUrlField])
+    await settingsPage.Save();
 
     // Assert 1: Должны остаться на странице настроек (валидация провалилась)
     await expect(page).toHaveURL('/setup');
 
     // Act 2: Заполняем только ID проекта
-    await page.getByPlaceholder('Введите ID проекта GitLab').fill('123456');
-    await page.getByRole('button', { name: 'Сохранить настройки' }).click();
+    await settingsPage.fillProjectId(RequiredSettings.projectId);
+    await settingsPage.Save();
 
     // Assert 2: Должны остаться на странице настроек (URL всё ещё пустой)
     await expect(page).toHaveURL('/setup');
 
     // Act 3: Заполняем оба обязательных поля
-    await page.getByPlaceholder('http://localhost:11434').fill('http://localhost:11434');
-    await page.getByRole('button', { name: 'Сохранить настройки' }).click();
-
-    // Assert 3: Теперь должны перейти на главную страницу
-    await expect(page).toHaveURL('/');
+    await settingsPage.fillLlmUrl(RequiredSettings.llmUrl);
+    await settingsPage.Save();
+    
+    // Assert 3: Теперь должны перейти на главную или milestone
+    await expect(page).toHaveURL(/\/($|milestones\/)/);
   });
 
   test('should handle optional fields correctly', async ({ page }) => {
+    const settingsPage = new initialSetupPage(page);
+    const api = new Api(page);
+    
     // Arrange: Заходим на страницу настроек
-    await page.goto('/setup');
+    await settingsPage.goTo();
 
-    // Ждём загрузки страницы
-    await expect(page.getByRole('heading', { name: 'Настройка проекта' })).toBeVisible();
-
-    // Act: Заполняем только обязательные поля, оставляем опциональные пустыми
-    await page.getByPlaceholder('Введите ID проекта GitLab').fill('123456');
-    await page.getByPlaceholder('http://localhost:11434').fill('http://localhost:11434');
-    // Исключенные метки и подстроки оставляем пустыми
+    // Act: Заполняем только обязательные поля, опциональные оставляем пустыми
+    await settingsPage.fillRequired(RequiredSettings);
+    await settingsPage.clearFields([
+      SettingsPageField.excludedLabelsField,
+      SettingsPageField.excludedSubstringsField,
+      SettingsPageField.llmModelField,
+      SettingsPageField.publishPasswordOrTokenField,
+      SettingsPageField.publishUrlField,
+      SettingsPageField.publishUserField,
+    ]);
 
     // Act: Сохраняем настройки
-    await page.getByRole('button', { name: 'Сохранить настройки' }).click();
+    await settingsPage.Save();
 
-    // Assert: Сохранение должно пройти успешно, переход на главную страницу
-    await expect(page).toHaveURL('/');
+    // Assert: Сохранение должно пройти успешно
+    await expect(page).toHaveURL(/\/($|milestones\/)/);
 
     // Assert: Проверяем, что данные сохранились через API
-    const response = await page.request.get('/api/settings');
-    expect(response.ok()).toBeTruthy();
-    const { settings } = await response.json();
-    expect(settings).toBeDefined();
-    expect(settings?.gitlabProjectId).toBe('123456');
-    expect(settings?.ollamaUrl).toBe('http://localhost:11434');
-    expect(settings?.excludedLabels).toBe('');
-    expect(settings?.excludedSubstrings).toBe('');
+    await api.CheckProjectSettings(RequiredSettings);
   });
 
   test('should allow direct access to setup page', async ({ page }) => {
+    const settingsPage = new initialSetupPage(page);
+    const api = new Api(page);
+    const projectSettings = {
+          gitlabProjectId: RequiredSettings.projectId,
+          ollamaUrl: RequiredSettings.llmUrl,
+          excludedLabels: OptionalSettings.excludedLabels,
+          excludedSubstrings: OptionalSettings.excludedSubstrings,
+    } as const;
+    
     // Arrange: Создаём настройки через API (как реальное приложение)
-    const response = await page.request.post('/api/settings', {
-      data: {
-        gitlabProjectId: 'existing-project',
-        ollamaUrl: 'http://existing:11434',
-        excludedLabels: 'existing-label',
-        excludedSubstrings: 'existing-substring',
-      },
-    });
-
-    // Убеждаемся, что данные сохранились
-    expect(response.ok()).toBeTruthy();
-
-    // Проверяем, что данные действительно сохранились через GET запрос
-    const getResponse = await page.request.get('/api/settings');
-    expect(getResponse.ok()).toBeTruthy();
-    const { settings } = await getResponse.json();
-    expect(settings).toBeDefined();
-    expect(settings.gitlabProjectId).toBe('existing-project');
+    await api.SaveProjectSettings(projectSettings);
+    
+    // Проверяем, что данные действительно сохранились через API
+    await api.CheckProjectSettings(projectSettings)
 
     // Act: Идём напрямую на страницу настроек
-    await page.goto('/setup');
-
-    // Assert: Должны быть на странице настроек
-    await expect(page).toHaveURL('/setup');
-    await expect(page.getByRole('heading', { name: 'Настройка проекта' })).toBeVisible();
+    await settingsPage.goTo();
 
     // Ждём исчезновения индикатора загрузки и появления данных
-    await expect(page.getByText('Загрузка настроек...')).not.toBeVisible({ timeout: 10000 });
-
-    // Ждём немного дополнительно для загрузки данных в форму
-    await page.waitForTimeout(1000);
+    await expect(page.getByText('Загрузка настроек...')).not.toBeVisible({ timeout: 15000 });
 
     // Assert: Форма должна быть предзаполнена существующими значениями
     // Используем более надёжную проверку через inputValue()
     await expect(async () => {
-      const projectId = await page.getByPlaceholder('Введите ID проекта GitLab').inputValue();
-      expect(projectId).toBe('existing-project');
-    }).toPass({ timeout: 5000 });
-
-    await expect(async () => {
-      const ollamaUrl = await page.getByPlaceholder('http://localhost:11434').inputValue();
-      expect(ollamaUrl).toBe('http://existing:11434');
-    }).toPass({ timeout: 5000 });
-
-    await expect(async () => {
-      const excludedLabels = await page
-        .getByPlaceholder('Введите метки через запятую')
-        .inputValue();
-      expect(excludedLabels).toBe('existing-label');
-    }).toPass({ timeout: 5000 });
-
-    await expect(async () => {
-      const excludedSubstrings = await page
-        .getByPlaceholder('Введите подстроки через запятую')
-        .inputValue();
-      expect(excludedSubstrings).toBe('existing-substring');
-    }).toPass({ timeout: 5000 });
+      await settingsPage.checkFields({
+        projectId: RequiredSettings.projectId,
+        llmUrl: RequiredSettings.llmUrl,
+        excludedLabels: OptionalSettings.excludedLabels,
+        excludedSubstrings: OptionalSettings.excludedSubstrings,
+      });
+    }).toPass({ timeout: 25000 });
   });
 
   test('should show Update Milestones button', async ({ page }) => {
+    const settingsPage = new initialSetupPage(page);
+    
     // Arrange: Заходим на страницу настроек
-    await page.goto('/setup');
-
+    await settingsPage.goTo();
+    
     // Ждём загрузки страницы
     await expect(page.getByRole('heading', { name: 'Настройка проекта' })).toBeVisible();
 

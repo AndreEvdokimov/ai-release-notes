@@ -26,7 +26,7 @@ describe('InitialSetupPage Form Submission', () => {
 
     // Заполняем форму
     const gitlabIdInput = screen.getByRole('textbox', { name: /ID проекта GitLab/ });
-    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL сервиса Ollama/ });
+    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL LLM-сервиса/ });
     const excludedLabelsInput = screen.getByRole('textbox', { name: /Исключенные метки/ });
     const excludedSubstringsInput = screen.getByRole('textbox', { name: /Исключенные подстроки/ });
 
@@ -53,6 +53,10 @@ describe('InitialSetupPage Form Submission', () => {
         ollamaUrl: 'http://localhost:11434',
         excludedLabels: 'bug, hotfix',
         excludedSubstrings: 'WIP, DRAFT',
+        llmModel: '',
+        publishUrl: '',
+        publishUsername: '',
+        publishPassword: '',
       });
     });
   });
@@ -87,7 +91,7 @@ describe('InitialSetupPage Form Submission', () => {
 
     // Заполняем обязательные поля
     const gitlabIdInput = screen.getByRole('textbox', { name: /ID проекта GitLab/ });
-    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL сервиса Ollama/ });
+    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL LLM-сервиса/ });
 
     await user.clear(gitlabIdInput);
     await user.type(gitlabIdInput, '12345');
@@ -106,6 +110,10 @@ describe('InitialSetupPage Form Submission', () => {
         ollamaUrl: 'http://localhost:11434',
         excludedLabels: '',
         excludedSubstrings: '',
+        llmModel: '',
+        publishUrl: '',
+        publishUsername: '',
+        publishPassword: '',
       });
     });
   });
@@ -145,7 +153,7 @@ describe('InitialSetupPage Form Submission', () => {
 
     // Заполняем обязательные поля
     const gitlabIdInput = screen.getByRole('textbox', { name: /ID проекта GitLab/ });
-    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL сервиса Ollama/ });
+    const ollamaUrlInput = screen.getByRole('textbox', { name: /URL LLM-сервиса/ });
 
     await user.clear(gitlabIdInput);
     await user.type(gitlabIdInput, '12345');
@@ -176,6 +184,10 @@ describe('InitialSetupPage Form Submission', () => {
       ollamaUrl: 'http://initial:11434',
       excludedLabels: 'initial-label',
       excludedSubstrings: 'initial-substring',
+      llmModel: '',
+      publishUrl: '',
+      publishUsername: '',
+      publishPassword: '',
     };
 
     render(

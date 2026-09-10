@@ -5,24 +5,30 @@ import { useRouter } from 'next/navigation';
 import { Container, Text } from '@mantine/core';
 import { InitialSetupPage } from '../../components/InitialSetupPage';
 import type { InitialSetupFormData } from '../../components/InitialSetupPage/InitialSetupPage';
+import { MilestonesApiService } from '../../lib/milestones-api';
 import { SettingsApiService } from '../../lib/settings-api';
 
 export default function SetupPage() {
   const router = useRouter();
   const [initialData, setInitialData] = useState<InitialSetupFormData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasExistingSettings, setHasExistingSettings] = useState(false);
 
-  // Загружаем существующие настройки при монтировании компонента
   useEffect(() => {
     const loadSettings = async () => {
       try {
         const settings = await SettingsApiService.getSettings();
         if (settings) {
+          setHasExistingSettings(true);
           setInitialData({
             gitlabProjectId: settings.gitlabProjectId,
             ollamaUrl: settings.ollamaUrl,
             excludedLabels: settings.excludedLabels || '',
             excludedSubstrings: settings.excludedSubstrings || '',
+            llmModel: settings.llmModel || '',
+            publishUrl: settings.publishUrl || '',
+            publishUsername: settings.publishUsername || '',
+            publishPassword: settings.publishPassword || '',
           });
         }
       } catch (error) {
@@ -42,22 +48,22 @@ export default function SetupPage() {
         ollamaUrl: data.ollamaUrl,
         excludedLabels: data.excludedLabels,
         excludedSubstrings: data.excludedSubstrings,
+        llmModel: data.llmModel || undefined,
+        publishUrl: data.publishUrl || undefined,
+        publishUsername: data.publishUsername || undefined,
+        publishPassword: data.publishPassword || undefined,
       });
 
-      // После сохранения настроек перенаправляем на главную страницу
       router.push('/');
     } catch (error) {
       console.error('Error saving settings:', error);
-      // TODO: Показать уведомление об ошибке пользователю
     }
   };
 
-  const handleUpdateMilestones = () => {
-    // TODO: Реализовать загрузку milestone из GitLab API
-    console.log('Update milestones requested');
+  const handleUpdateMilestones = async () => {
+    await MilestonesApiService.sync();
   };
 
-  // Показываем индикатор загрузки пока настройки не загружены
   if (isLoading) {
     return (
       <Container size="sm" py="xl">
@@ -71,6 +77,7 @@ export default function SetupPage() {
       initialData={initialData}
       onSave={handleSave}
       onUpdateMilestones={handleUpdateMilestones}
+      showBackToMilestones={hasExistingSettings}
     />
   );
 }
